@@ -1,3 +1,5 @@
+
+
 <!doctype html>
 
 <html lang="ja">
@@ -13,8 +15,6 @@
 <style>
 
 :root{
-
- color-scheme:dark;
 
  --bg:#10151d;
 
@@ -110,6 +110,8 @@ h1{font-size:23px;margin:0}
 
 h2{font-size:16px;margin:0 0 12px}
 
+h3{font-size:14px;margin:0 0 10px}
+
 .hint{
 
  color:var(--muted);
@@ -150,9 +152,11 @@ h2{font-size:16px;margin:0 0 12px}
 
 .secondary{background:#2a394a;color:var(--text)}
 
+.danger{background:#59323a;color:#ffdfe1}
+
 .btn:disabled{opacity:.45;cursor:not-allowed}
 
-/* 目標音の横スクロール */
+/* パート設定 */
 
 .target-scroll{
 
@@ -314,6 +318,116 @@ h2{font-size:16px;margin:0 0 12px}
 
 }
 
+.staff .rest-symbol{
+
+ fill:var(--accent);
+
+ stroke:var(--accent);
+
+ stroke-width:1;
+
+ stroke-linejoin:round;
+
+}
+
+/* プリセット */
+
+.preset-area{
+
+ border-top:1px solid var(--line);
+
+ margin-top:16px;
+
+ padding-top:16px;
+
+}
+
+.preset-list{
+
+ display:flex;
+
+ flex-direction:column;
+
+ gap:8px;
+
+ margin-top:12px;
+
+}
+
+.preset-item{
+
+ display:flex;
+
+ align-items:center;
+
+ gap:8px;
+
+ background:#121b26;
+
+ border:1px solid var(--line);
+
+ border-radius:11px;
+
+ padding:9px;
+
+}
+
+.preset-load{
+
+ flex:1;
+
+ min-width:0;
+
+ text-align:left;
+
+ background:transparent;
+
+ color:var(--text);
+
+ border:0;
+
+ padding:7px;
+
+ font-size:14px;
+
+ font-weight:700;
+
+ cursor:pointer;
+
+ overflow-wrap:anywhere;
+
+}
+
+.preset-delete{
+
+ flex:0 0 auto;
+
+ border:0;
+
+ border-radius:8px;
+
+ padding:9px 11px;
+
+ background:#59323a;
+
+ color:#ffdfe1;
+
+ font-size:12px;
+
+ cursor:pointer;
+
+}
+
+.empty-preset{
+
+ color:var(--muted);
+
+ font-size:13px;
+
+ padding:10px 2px;
+
+}
+
 /* 分析結果 */
 
 .results{
@@ -338,6 +452,8 @@ h2{font-size:16px;margin:0 0 12px}
 
  text-align:center;
 
+ min-width:0;
+
 }
 
 .result .name{
@@ -356,6 +472,8 @@ h2{font-size:16px;margin:0 0 12px}
 
  margin:7px 0;
 
+ overflow-wrap:anywhere;
+
 }
 
 .cents{
@@ -371,6 +489,8 @@ h2{font-size:16px;margin:0 0 12px}
 .bad{color:var(--red)}
 
 .unknown{color:var(--muted)}
+
+.rest-result{color:var(--yellow)}
 
 .meter{
 
@@ -464,193 +584,221 @@ footer{
 
 <main>
 
- <div class="top">
+<div class="top">
 
-  <div class="logo">♫</div>
+ <div class="logo">♫</div>
 
-  <div>
+ <div>
 
-   <h1>Harmony Checker</h1>
+  <h1>Harmony Checker</h1>
 
-   <div class="sub">金管五重奏・和音バランスチェック（試作版）</div>
-
-  </div>
+  <div class="sub">金管五重奏・和音バランスチェック（試作版）</div>
 
  </div>
 
- <section class="card">
+</div>
 
-  <h2>① 目標音を設定</h2>
+<section class="card">
 
-  <p class="hint">
+ <h2>① 目標音を設定</h2>
 
-   各パートが実際に鳴らす音（実音）を選択してください。
+ <p class="hint">
 
-   下の五線譜には選択した音が表示されます。
+ 各パートが実際に鳴らす音（実音）を選択してください。
 
-  </p>
+ 演奏しないパートは「休み」を選択できます。
 
-  <div class="target-scroll">
+ </p>
 
-   <div class="target-row" id="targets">
+ <div class="target-scroll">
 
-    <div class="part">
+  <div class="target-row" id="targets">
 
-     <label for="trp1">Trp. 1st</label>
+   <div class="part">
 
-     <select id="trp1" aria-label="Trp. 1stの目標音"></select>
+    <label for="trp1">Trp. 1st</label>
 
-     <div class="clef-label">ト音記号・in C</div>
+    <select id="trp1" aria-label="Trp. 1stの目標音"></select>
 
-     <svg class="staff" id="staff-trp1" viewBox="0 0 170 155"></svg>
+    <div class="clef-label">ト音記号・in C</div>
 
-    </div>
+    <svg class="staff" id="staff-trp1" viewBox="0 0 170 155"></svg>
 
-    <div class="part">
+   </div>
 
-     <label for="trp2">Trp. 2nd</label>
+   <div class="part">
 
-     <select id="trp2" aria-label="Trp. 2ndの目標音"></select>
+    <label for="trp2">Trp. 2nd</label>
 
-     <div class="clef-label">ト音記号・in C</div>
+    <select id="trp2" aria-label="Trp. 2ndの目標音"></select>
 
-     <svg class="staff" id="staff-trp2" viewBox="0 0 170 155"></svg>
+    <div class="clef-label">ト音記号・in C</div>
 
-    </div>
+    <svg class="staff" id="staff-trp2" viewBox="0 0 170 155"></svg>
 
-    <div class="part">
+   </div>
 
-     <label for="hr">Hr.</label>
+   <div class="part">
 
-     <select id="hr" aria-label="Hr.の目標音"></select>
+    <label for="hr">Hr.</label>
 
-     <div class="clef-label">ト音記号・in C</div>
+    <select id="hr" aria-label="Hr.の目標音"></select>
 
-     <svg class="staff" id="staff-hr" viewBox="0 0 170 155"></svg>
+    <div class="clef-label">ト音記号・in C</div>
 
-    </div>
+    <svg class="staff" id="staff-hr" viewBox="0 0 170 155"></svg>
 
-    <div class="part">
+   </div>
 
-     <label for="tb">Tb.</label>
+   <div class="part">
 
-     <select id="tb" aria-label="Tb.の目標音"></select>
+    <label for="tb">Tb.</label>
 
-     <div class="clef-label">ヘ音記号・in C</div>
+    <select id="tb" aria-label="Tb.の目標音"></select>
 
-     <svg class="staff" id="staff-tb" viewBox="0 0 170 155"></svg>
+    <div class="clef-label">ヘ音記号・in C</div>
 
-    </div>
+    <svg class="staff" id="staff-tb" viewBox="0 0 170 155"></svg>
 
-    <div class="part">
+   </div>
 
-     <label for="tub">Tub.</label>
+   <div class="part">
 
-     <select id="tub" aria-label="Tub.の目標音"></select>
+    <label for="tub">Tub.</label>
 
-     <div class="clef-label">ヘ音記号・in C</div>
+    <select id="tub" aria-label="Tub.の目標音"></select>
 
-     <svg class="staff" id="staff-tub" viewBox="0 0 170 155"></svg>
+    <div class="clef-label">ヘ音記号・in C</div>
 
-    </div>
+    <svg class="staff" id="staff-tub" viewBox="0 0 170 155"></svg>
 
    </div>
 
   </div>
 
+ </div>
+
+ <p class="hint">
+
+ ※五線譜はすべて実音（コンサートピッチ）で表示します。
+
+ B♭管トランペット・F管ホルンも移調せず、in Cで表示します。
+
+ </p>
+
+ <p class="hint">
+
+ ※音名はドイツ式です。BはB♭、HはB♮を表します。
+
+ A4 = 440 Hzを基準に計算します。
+
+ </p>
+
+ <div class="preset-area">
+
+  <h3>プリセット</h3>
+
   <p class="hint">
 
-   ※五線譜はすべて実音（コンサートピッチ）で表示します。
-
-   B♭管トランペット・F管ホルンも移調せず、in Cで表示します。
+  現在の5パートの設定を名前を付けて保存できます。
 
   </p>
-
-  <p class="hint">
-
-   ※音名はドイツ式です。BはB♭、HはB♮を表します。
-
-   A4 = 440 Hzを基準に計算します。
-
-  </p>
-
- </section>
-
- <section class="card">
-
-  <h2>② 演奏を分析</h2>
 
   <div class="controls">
 
-   <button class="btn primary" id="start">● マイク開始</button>
+   <button class="btn primary" id="savePreset">
 
-   <button class="btn secondary" id="stop" disabled>停止</button>
+    ＋ プリセット登録
 
-  </div>
-
-  <p class="hint">
-
-   スマホではSafari/Chromeなどのブラウザで開き、
-
-   マイク使用を許可してください。
-
-   静かな場所で、5人が同時に一定の音量で伸ばすと分析しやすくなります。
-
-  </p>
-
-  <div id="status" class="status">
-
-   マイクは停止中です。目標音を設定してから「マイク開始」を押してください。
+   </button>
 
   </div>
 
-  <div style="margin-top:12px">
+  <div id="presetList" class="preset-list"></div>
 
-   <canvas id="spectrum" width="800" height="120"></canvas>
+ </div>
 
-  </div>
+</section>
 
- </section>
+<section class="card">
 
- <section class="card">
+ <h2>② 演奏を分析</h2>
 
-  <h2>③ パート別の推定結果</h2>
+ <div class="controls">
 
-  <p class="hint">
+  <button class="btn primary" id="start">● マイク開始</button>
 
-   入力した目標音に近い周波数成分を探します。
+  <button class="btn secondary" id="stop" disabled>停止</button>
 
-   ±10セント以内を「目標に近い」と表示します。
+ </div>
 
-  </p>
+ <p class="hint">
 
-  <div class="results" id="results"></div>
+ スマホではSafari/Chromeなどのブラウザで開き、
 
- </section>
+ マイク使用を許可してください。
 
- <section class="card">
+ 静かな場所で、演奏するパートが同時に一定の音量で伸ばすと分析しやすくなります。
 
-  <h2>④ 全体判定</h2>
+ </p>
 
-  <div id="summary" class="status">
+ <div id="status" class="status">
 
-   分析結果がここに表示されます。
+ マイクは停止中です。目標音を設定してから「マイク開始」を押してください。
 
-  </div>
+ </div>
 
- </section>
+ <div style="margin-top:12px">
 
- <footer>
+  <canvas id="spectrum" width="800" height="120"></canvas>
 
-  この試作版はマイク音声のスペクトルから目標周波数付近のピークを探す方式です。
+ </div>
 
-  実際の5人の音を完全に分離するものではありません。
+</section>
 
-  倍音・部屋の反響・音量差・同じ音域の重なりにより誤判定することがあります。
+<section class="card">
 
-  マイク音声はこのページ内で処理し、録音・送信しません。
+ <h2>③ パート別の推定結果</h2>
 
- </footer>
+ <p class="hint">
+
+ 入力した目標音に近い周波数成分を探します。
+
+ ±10セント以内を「目標に近い」と表示します。
+
+ 休みのパートは解析対象外です。
+
+ </p>
+
+ <div class="results" id="results"></div>
+
+</section>
+
+<section class="card">
+
+ <h2>④ 全体判定</h2>
+
+ <div id="summary" class="status">
+
+ 分析結果がここに表示されます。
+
+ </div>
+
+</section>
+
+<footer>
+
+ この試作版はマイク音声のスペクトルから目標周波数付近のピークを探す方式です。
+
+ 実際の5人の音を完全に分離するものではありません。
+
+ 倍音・部屋の反響・音量差・同じ音域の重なりにより誤判定することがあります。
+
+ マイク音声はこのページ内で処理し、録音・送信しません。
+
+ プリセットはこの端末のブラウザ内に保存されます。
+
+</footer>
 
 </main>
 
@@ -724,6 +872,10 @@ const clefs=[
 
 ];
 
+const REST='REST';
+
+const PRESET_KEY='harmonyCheckerPresets_v1';
+
 // ドイツ式音名
 
 const noteNames=[
@@ -733,8 +885,6 @@ const noteNames=[
  'Fis','G','Gis','A','B','H'
 
 ];
-
-// MIDI番号からドイツ式音名を作る
 
 function midiToGermanNote(midi){
 
@@ -746,9 +896,7 @@ function midiToGermanNote(midi){
 
 }
 
-// 指定した音域のプルダウンを作成
-
-// 上から高い音、下に行くほど低い音
+// 音域のプルダウンを作成
 
 function fillNoteSelect(select,lowMidi,highMidi,defaultNote){
 
@@ -770,11 +918,19 @@ function fillNoteSelect(select,lowMidi,highMidi,defaultNote){
 
  }
 
+ // 休みを追加
+
+ const restOption=document.createElement('option');
+
+ restOption.value=REST;
+
+ restOption.textContent='休み';
+
+ select.appendChild(restOption);
+
 }
 
 // 各パートの音域
-
-// MIDI番号：C4=60、A4=69
 
 fillNoteSelect($('#trp1'),62,79,'C4'); // D4～G5
 
@@ -798,29 +954,9 @@ function parseGermanNote(s){
 
  const semis={
 
-  C:0,
+  C:0,Cis:1,D:2,Dis:3,E:4,F:5,
 
-  Cis:1,
-
-  D:2,
-
-  Dis:3,
-
-  E:4,
-
-  F:5,
-
-  Fis:6,
-
-  G:7,
-
-  Gis:8,
-
-  A:9,
-
-  B:10,
-
-  H:11
+  Fis:6,G:7,Gis:8,A:9,B:10,H:11
 
  };
 
@@ -836,7 +972,7 @@ function parseGermanNote(s){
 
 }
 
-// ドイツ式音名を周波数に変換
+// 音名を周波数に変換
 
 function noteToHz(s){
 
@@ -850,7 +986,7 @@ function noteToHz(s){
 
 }
 
-// 周波数をドイツ式音名に変換
+// 周波数を音名に変換
 
 function hzToNote(hz){
 
@@ -876,7 +1012,7 @@ function hzToNote(hz){
 
 }
 
-// SVG要素を作成する
+// SVG要素を作成
 
 function svgElement(tag,attrs={}){
 
@@ -906,17 +1042,13 @@ function drawStaff(svgId,noteName,clef){
 
  svg.innerHTML='';
 
- const parsed=parseGermanNote(noteName);
-
- if(!parsed)return;
-
- // 五線譜の線
-
  const topY=34;
 
  const bottomY=82;
 
  const spacing=12;
+
+ // 五線
 
  for(let i=0;i<5;i++){
 
@@ -924,25 +1056,19 @@ function drawStaff(svgId,noteName,clef){
 
   svg.appendChild(svgElement('line',{
 
-   x1:10,
-
-   y1:y,
-
-   x2:160,
-
-   y2:y
+   x1:10,y1:y,x2:160,y2:y
 
   }));
 
  }
 
- // ト音記号・ヘ音記号
+ // 記号
 
  const clefText=svgElement('text',{
 
   x:14,
 
-  y:clef==='treble'?70:70,
+  y:70,
 
   class:'clef'
 
@@ -952,7 +1078,57 @@ function drawStaff(svgId,noteName,clef){
 
  svg.appendChild(clefText);
 
- // 五線譜の基準音
+ // 休みの場合は四分休符を描画
+
+ if(noteName===REST){
+
+  // 四分休符の簡易SVG図形
+
+  const rest=svgElement('path',{
+
+   d:'M111 28 L123 43 L114 55 L126 68 L116 82 L122 88',
+
+   fill:'none',
+
+   class:'rest-symbol',
+
+   'stroke-width':5,
+
+   'stroke-linecap':'round'
+
+  });
+
+  svg.appendChild(rest);
+
+  // 休符の装飾部分
+
+  svg.appendChild(svgElement('circle',{
+
+   cx:122,cy:88,r:3.5,
+
+   fill:'#72d6bd'
+
+  }));
+
+  const label=svgElement('text',{
+
+   x:116,y:148,class:'note-name'
+
+  });
+
+  label.textContent='休み';
+
+  svg.appendChild(label);
+
+  return;
+
+ }
+
+ const parsed=parseGermanNote(noteName);
+
+ if(!parsed)return;
+
+ // 基準音
 
  // ト音記号：下からE4
 
@@ -962,13 +1138,13 @@ function drawStaff(svgId,noteName,clef){
 
  const baseOctave=clef==='treble'?4:2;
 
- // Hも五線譜上ではBの位置に置く
+ const letter=
 
- const letter=parsed.name==='H'?'B':
+  parsed.name==='H'?'B':
 
-              parsed.name==='B'?'B':
+  parsed.name==='B'?'B':
 
-              parsed.name.replace(/is$/,'');
+  parsed.name.replace(/is$/,'');
 
  const letters=['C','D','E','F','G','A','B'];
 
@@ -978,13 +1154,13 @@ function drawStaff(svgId,noteName,clef){
 
  const steps=noteIndex-baseIndex;
 
- // 1段階につき五線譜の半間隔
-
  const noteY=bottomY-steps*6;
 
  const noteX=116;
 
- // 五線譜の外側に必要な加線を描く
+ // 加線
+
+ // 五線より外側の音に必要な線を表示
 
  if(noteY<topY){
 
@@ -992,13 +1168,9 @@ function drawStaff(svgId,noteName,clef){
 
    svg.appendChild(svgElement('line',{
 
-    x1:noteX-12,
+    x1:noteX-12,y1:y,
 
-    y1:y,
-
-    x2:noteX+12,
-
-    y2:y,
+    x2:noteX+12,y2:y,
 
     class:'ledger'
 
@@ -1014,13 +1186,9 @@ function drawStaff(svgId,noteName,clef){
 
    svg.appendChild(svgElement('line',{
 
-    x1:noteX-12,
+    x1:noteX-12,y1:y,
 
-    y1:y,
-
-    x2:noteX+12,
-
-    y2:y,
+    x2:noteX+12,y2:y,
 
     class:'ledger'
 
@@ -1086,8 +1254,6 @@ function drawStaff(svgId,noteName,clef){
 
  // 音符の棒
 
- // 高い音は下向き、低い音は上向き
-
  if(noteY>=58){
 
   svg.appendChild(svgElement('line',{
@@ -1142,7 +1308,7 @@ function drawStaff(svgId,noteName,clef){
 
 }
 
-// 全パートの五線譜を更新
+// 五線譜を一括更新
 
 function updateAllStaffs(){
 
@@ -1162,33 +1328,15 @@ function updateAllStaffs(){
 
 }
 
-// プルダウン変更時に五線譜も更新
-
-targetSelects.forEach(select=>{
-
- select.addEventListener('change',()=>{
-
-  updateAllStaffs();
-
-  if(!analyser){
-
-   render();
-
-  }
-
- });
-
-});
-
-// 初期表示
-
-updateAllStaffs();
+// マイク関連
 
 let audioCtx,analyser,source,stream,raf=0,data;
 
 // 音程検出
 
 function peakNear(freq){
+
+ if(!analyser||!audioCtx||!data)return null;
 
  const sr=audioCtx.sampleRate;
 
@@ -1256,6 +1404,8 @@ function peakNear(freq){
 
 function drawSpectrum(){
 
+ if(!analyser||!data)return;
+
  analyser.getFloatFrequencyData(data);
 
  ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -1294,13 +1444,29 @@ function drawSpectrum(){
 
 function render(){
 
- const targets=targetInputs.map(x=>noteToHz(x.value));
+ const targets=targetInputs.map(x=>
 
- const found=targets.map(f=>f?peakNear(f):null);
+  x.value===REST?null:noteToHz(x.value)
+
+ );
+
+ // マイクが動いていないときは検出処理をしない
+
+ const found=targets.map(f=>
+
+  f&&analyser?peakNear(f):null
+
+ );
 
  resultRoot.innerHTML='';
 
- let bad=0,valid=0;
+ let bad=0;
+
+ let valid=0;
+
+ let activeCount=0;
+
+ let restCount=0;
 
  found.forEach((r,i)=>{
 
@@ -1324,13 +1490,45 @@ function render(){
 
   cents.className='cents';
 
-  const target=targetInputs[i].value.trim();
+  // 休みの場合
+
+  if(targetInputs[i].value===REST){
+
+   restCount++;
+
+   note.textContent='休み';
+
+   note.className='note rest-result';
+
+   cents.textContent='解析対象外';
+
+   cents.className='cents unknown';
+
+   card.append(note,cents);
+
+   resultRoot.append(card);
+
+   return;
+
+  }
+
+  activeCount++;
 
   if(!targets[i]){
 
    note.textContent='入力エラー';
 
    cents.textContent='音名を確認';
+
+   cents.className+=' unknown';
+
+  }
+
+  else if(!analyser){
+
+   note.textContent='待機中';
+
+   cents.textContent='マイク停止中';
 
    cents.className+=' unknown';
 
@@ -1368,7 +1566,11 @@ function render(){
 
    small.className='hint';
 
-   small.textContent='目標 '+target+' / '+r.hz.toFixed(1)+' Hz';
+   small.textContent=
+
+    '目標 '+targetInputs[i].value+
+
+    ' / '+r.hz.toFixed(1)+' Hz';
 
    card.append(small);
 
@@ -1398,11 +1600,37 @@ function render(){
 
  });
 
- if(valid===0){
+ // 全体判定
+
+ if(activeCount===0){
 
   summary.textContent=
 
-   'まだ有効な音を検出できていません。5人で音を伸ばし、マイクとの距離や音量を調整してください。';
+   'すべてのパートが休みです。音程チェックの対象がありません。';
+
+ }
+
+ else if(!analyser){
+
+  summary.textContent=
+
+   `演奏するパートは ${activeCount} パート、休みは ${restCount} パートです。マイクを開始すると分析できます。`;
+
+ }
+
+ else if(valid===0){
+
+  summary.textContent=
+
+   'まだ有効な音を検出できていません。演奏するパートで音を伸ばし、マイクとの距離や音量を調整してください。';
+
+ }
+
+ else if(bad===0&&valid===activeCount){
+
+  summary.textContent=
+
+   `検出できた ${valid} パートの音は、すべて目標音の±10セント以内です。休みは ${restCount} パートです。ただし、各パートを完全に分離した結果ではありません。`;
 
  }
 
@@ -1410,7 +1638,7 @@ function render(){
 
   summary.textContent=
 
-   '検出できた音は、すべて目標音の±10セント以内です。ただし、検出できたことが各パートの正確な分離を意味するわけではありません。';
+   `検出できた ${valid} パートはすべて目標音の±10セント以内です。まだ検出できていないパートがあります。休みは ${restCount} パートです。`;
 
  }
 
@@ -1418,13 +1646,269 @@ function render(){
 
   summary.textContent=
 
-   `目標音から10セントを超える成分が ${bad} パート分あります。赤い表示を確認してください。これは目標周波数付近の音の候補であり、演奏者を確実に特定した結果ではありません。`;
+   `目標音から10セントを超える成分が ${bad} パート分あります。赤い表示を確認してください。休みは ${restCount} パートです。これは目標周波数付近の音の候補であり、演奏者を確実に特定した結果ではありません。`;
 
  }
 
 }
 
-// 分析ループ
+// プルダウン変更時
+
+targetSelects.forEach(select=>{
+
+ select.addEventListener('change',()=>{
+
+  updateAllStaffs();
+
+  render();
+
+ });
+
+});
+
+// -------------------------
+
+// プリセット機能
+
+// -------------------------
+
+function getPresets(){
+
+ try{
+
+  const saved=localStorage.getItem(PRESET_KEY);
+
+  if(!saved)return [];
+
+  const parsed=JSON.parse(saved);
+
+  return Array.isArray(parsed)?parsed:[];
+
+ }catch(e){
+
+  console.error('プリセット読み込みエラー',e);
+
+  return [];
+
+ }
+
+}
+
+function savePresets(presets){
+
+ try{
+
+  localStorage.setItem(
+
+   PRESET_KEY,
+
+   JSON.stringify(presets)
+
+  );
+
+  return true;
+
+ }catch(e){
+
+  alert('保存できませんでした。ブラウザの保存容量や設定を確認してください。');
+
+  return false;
+
+ }
+
+}
+
+// プリセット一覧を表示
+
+function renderPresets(){
+
+ const root=$('#presetList');
+
+ const presets=getPresets();
+
+ root.innerHTML='';
+
+ if(presets.length===0){
+
+  const empty=document.createElement('div');
+
+  empty.className='empty-preset';
+
+  empty.textContent='まだプリセットは登録されていません。';
+
+  root.append(empty);
+
+  return;
+
+ }
+
+ presets.forEach((preset,index)=>{
+
+  const item=document.createElement('div');
+
+  item.className='preset-item';
+
+  const load=document.createElement('button');
+
+  load.className='preset-load';
+
+  load.textContent=preset.name;
+
+  load.addEventListener('click',()=>{
+
+   if(!Array.isArray(preset.values)||
+
+      preset.values.length!==5){
+
+    alert('このプリセットは読み込めません。');
+
+    return;
+
+   }
+
+   targetSelects.forEach((select,i)=>{
+
+    const value=preset.values[i];
+
+    // 現在のプルダウンに存在する値だけ反映
+
+    const exists=Array.from(select.options)
+
+     .some(option=>option.value===value);
+
+    if(exists){
+
+     select.value=value;
+
+    }
+
+   });
+
+   updateAllStaffs();
+
+   render();
+
+   statusBox.textContent=
+
+    `プリセット「${preset.name}」を読み込みました。`;
+
+   statusBox.className='status live';
+
+  });
+
+  const del=document.createElement('button');
+
+  del.className='preset-delete';
+
+  del.textContent='削除';
+
+  del.addEventListener('click',()=>{
+
+   const ok=confirm(
+
+    `「${preset.name}」を削除しますか？`
+
+   );
+
+   if(!ok)return;
+
+   const current=getPresets();
+
+   current.splice(index,1);
+
+   if(savePresets(current)){
+
+    renderPresets();
+
+   }
+
+  });
+
+  item.append(load,del);
+
+  root.append(item);
+
+ });
+
+}
+
+// プリセット登録
+
+$('#savePreset').addEventListener('click',()=>{
+
+ const name=prompt('プリセットの名前を入力してください。');
+
+ if(name===null)return;
+
+ const trimmed=name.trim();
+
+ if(!trimmed){
+
+  alert('セット名を入力してください。');
+
+  return;
+
+ }
+
+ const presets=getPresets();
+
+ // 同じ名前がある場合は上書き確認
+
+ const existingIndex=presets.findIndex(
+
+  p=>p.name===trimmed
+
+ );
+
+ if(existingIndex!==-1){
+
+  const ok=confirm(
+
+   `「${trimmed}」はすでに登録されています。上書きしますか？`
+
+  );
+
+  if(!ok)return;
+
+ }
+
+ const values=targetSelects.map(select=>select.value);
+
+ const newPreset={
+
+  name:trimmed,
+
+  values:values
+
+ };
+
+ if(existingIndex!==-1){
+
+  presets[existingIndex]=newPreset;
+
+ }
+
+ else{
+
+  presets.push(newPreset);
+
+ }
+
+ if(savePresets(presets)){
+
+  renderPresets();
+
+  alert(`「${trimmed}」を保存しました！`);
+
+ }
+
+});
+
+// -------------------------
+
+// マイク分析
+
+// -------------------------
 
 async function tick(){
 
@@ -1484,7 +1968,7 @@ $('#start').onclick=async()=>{
 
   statusBox.textContent=
 
-   'マイク入力中です。5つの音を同時に伸ばしてください。';
+   'マイク入力中です。演奏するパートの音を同時に伸ばしてください。';
 
   statusBox.className='status live';
 
@@ -1508,15 +1992,25 @@ $('#stop').onclick=()=>{
 
  cancelAnimationFrame(raf);
 
- if(stream)stream.getTracks().forEach(t=>t.stop());
+ if(stream){
 
- if(audioCtx)audioCtx.close();
+  stream.getTracks().forEach(t=>t.stop());
+
+ }
+
+ if(audioCtx){
+
+  audioCtx.close();
+
+ }
 
  stream=null;
 
  audioCtx=null;
 
  analyser=null;
+
+ data=null;
 
  $('#start').disabled=false;
 
@@ -1526,11 +2020,17 @@ $('#stop').onclick=()=>{
 
  statusBox.className='status';
 
+ render();
+
 };
 
-// 初期結果表示
+// 初期表示
+
+updateAllStaffs();
 
 render();
+
+renderPresets();
 
 </script>
 
