@@ -12,31 +12,139 @@
 
 <style>
 
-:root{color-scheme:dark;--bg:#10151d;--panel:#1a2431;--line:#2c3949;--muted:#9eacbc;--text:#f3f6fa;--accent:#72d6bd;--red:#ff7b82;--yellow:#ffd27a}
+:root{
+
+ color-scheme:dark;
+
+ --bg:#10151d;
+
+ --panel:#1a2431;
+
+ --line:#2c3949;
+
+ --muted:#9eacbc;
+
+ --text:#f3f6fa;
+
+ --accent:#72d6bd;
+
+ --red:#ff7b82;
+
+ --yellow:#ffd27a;
+
+}
 
 *{box-sizing:border-box}
 
-body{margin:0;background:linear-gradient(145deg,#10151d,#172333);color:var(--text);font:15px system-ui,-apple-system,"Noto Sans JP",sans-serif}
+body{
 
-main{max-width:850px;margin:auto;padding:24px 16px 48px}
+ margin:0;
 
-.top{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+ background:linear-gradient(145deg,#10151d,#172333);
 
-.logo{width:46px;height:46px;border-radius:14px;background:#23483f;display:grid;place-items:center;color:var(--accent);font-size:24px}
+ color:var(--text);
+
+ font:15px system-ui,-apple-system,"Noto Sans JP",sans-serif;
+
+}
+
+main{
+
+ max-width:900px;
+
+ margin:auto;
+
+ padding:24px 16px 48px;
+
+}
+
+.top{
+
+ display:flex;
+
+ align-items:center;
+
+ gap:12px;
+
+ margin-bottom:20px;
+
+}
+
+.logo{
+
+ width:46px;
+
+ height:46px;
+
+ border-radius:14px;
+
+ background:#23483f;
+
+ display:grid;
+
+ place-items:center;
+
+ color:var(--accent);
+
+ font-size:24px;
+
+}
 
 h1{font-size:23px;margin:0}
 
 .sub{color:var(--muted);font-size:13px;margin-top:3px}
 
-.card{background:rgba(26,36,49,.94);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+.card{
+
+ background:rgba(26,36,49,.94);
+
+ border:1px solid var(--line);
+
+ border-radius:18px;
+
+ padding:18px;
+
+ margin:14px 0;
+
+}
 
 h2{font-size:16px;margin:0 0 12px}
 
-.hint{color:var(--muted);font-size:13px;line-height:1.65}
+.hint{
 
-.controls{display:flex;gap:10px;flex-wrap:wrap}
+ color:var(--muted);
 
-.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:700;font-size:14px;cursor:pointer}
+ font-size:13px;
+
+ line-height:1.65;
+
+}
+
+.controls{
+
+ display:flex;
+
+ gap:10px;
+
+ flex-wrap:wrap;
+
+}
+
+.btn{
+
+ border:0;
+
+ border-radius:12px;
+
+ padding:12px 18px;
+
+ font-weight:700;
+
+ font-size:14px;
+
+ cursor:pointer;
+
+}
 
 .primary{background:var(--accent);color:#10221e}
 
@@ -44,23 +152,219 @@ h2{font-size:16px;margin:0 0 12px}
 
 .btn:disabled{opacity:.45;cursor:not-allowed}
 
-.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+/* 目標音の横スクロール */
 
-.part{background:#121b26;border:1px solid var(--line);border-radius:12px;padding:10px 8px;min-width:0}
+.target-scroll{
 
-.part label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
+ width:100%;
 
-.part select{width:100%;min-width:0;background:#202d3b;border:1px solid #3a4a5d;border-radius:8px;padding:9px 5px;color:white;font-size:17px;text-align:center}
+ overflow-x:auto;
 
-.results{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+ overflow-y:hidden;
 
-.result{background:#121b26;border:1px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center}
+ padding-bottom:10px;
 
-.result .name{font-size:12px;color:var(--muted)}
+ -webkit-overflow-scrolling:touch;
 
-.note{font-size:23px;font-weight:750;margin:7px 0}
+}
 
-.cents{font-size:13px;font-weight:700}
+.target-row{
+
+ display:flex;
+
+ gap:10px;
+
+ width:max-content;
+
+}
+
+.part{
+
+ flex:0 0 155px;
+
+ width:155px;
+
+ background:#121b26;
+
+ border:1px solid var(--line);
+
+ border-radius:12px;
+
+ padding:10px 8px;
+
+ min-width:0;
+
+}
+
+.part label{
+
+ display:block;
+
+ color:var(--muted);
+
+ font-size:12px;
+
+ margin-bottom:6px;
+
+}
+
+.part select{
+
+ width:100%;
+
+ background:#202d3b;
+
+ border:1px solid #3a4a5d;
+
+ border-radius:8px;
+
+ padding:9px 5px;
+
+ color:white;
+
+ font-size:17px;
+
+ text-align:center;
+
+}
+
+.clef-label{
+
+ color:var(--muted);
+
+ font-size:11px;
+
+ text-align:center;
+
+ margin-top:10px;
+
+}
+
+.staff{
+
+ width:100%;
+
+ height:155px;
+
+ display:block;
+
+ margin-top:4px;
+
+}
+
+.staff line{
+
+ stroke:#aebbc9;
+
+ stroke-width:1;
+
+}
+
+.staff .ledger{
+
+ stroke:#aebbc9;
+
+ stroke-width:1;
+
+}
+
+.staff .notehead{
+
+ fill:var(--accent);
+
+ stroke:var(--accent);
+
+}
+
+.staff .stem{
+
+ stroke:var(--accent);
+
+ stroke-width:2;
+
+}
+
+.staff .accidental{
+
+ fill:var(--accent);
+
+ font-size:19px;
+
+ font-weight:600;
+
+}
+
+.staff .clef{
+
+ fill:#f3f6fa;
+
+ font-family:"Noto Music","Bravura","Segoe UI Symbol",serif;
+
+ font-size:43px;
+
+}
+
+.staff .note-name{
+
+ fill:var(--muted);
+
+ font-size:11px;
+
+ text-anchor:middle;
+
+}
+
+/* 分析結果 */
+
+.results{
+
+ display:grid;
+
+ grid-template-columns:repeat(5,minmax(0,1fr));
+
+ gap:8px;
+
+}
+
+.result{
+
+ background:#121b26;
+
+ border:1px solid var(--line);
+
+ border-radius:12px;
+
+ padding:12px 8px;
+
+ text-align:center;
+
+}
+
+.result .name{
+
+ font-size:12px;
+
+ color:var(--muted);
+
+}
+
+.note{
+
+ font-size:23px;
+
+ font-weight:750;
+
+ margin:7px 0;
+
+}
+
+.cents{
+
+ font-size:13px;
+
+ font-weight:700;
+
+}
 
 .ok{color:var(--accent)}
 
@@ -68,27 +372,87 @@ h2{font-size:16px;margin:0 0 12px}
 
 .unknown{color:var(--muted)}
 
-.meter{height:7px;background:#2b3948;border-radius:8px;overflow:hidden;margin-top:9px}
+.meter{
 
-.meter span{display:block;height:100%;width:50%;background:var(--accent);border-radius:8px}
+ height:7px;
 
-.status{font-size:14px;padding:12px;border-radius:10px;background:#121b26;color:var(--muted);line-height:1.6}
+ background:#2b3948;
+
+ border-radius:8px;
+
+ overflow:hidden;
+
+ margin-top:9px;
+
+}
+
+.meter span{
+
+ display:block;
+
+ height:100%;
+
+ width:50%;
+
+ background:var(--accent);
+
+ border-radius:8px;
+
+}
+
+.status{
+
+ font-size:14px;
+
+ padding:12px;
+
+ border-radius:10px;
+
+ background:#121b26;
+
+ color:var(--muted);
+
+ line-height:1.6;
+
+}
 
 .status.live{color:var(--accent)}
 
 .status.warn{color:var(--yellow)}
 
-canvas{width:100%;height:100px;background:#111a25;border-radius:10px;display:block}
+canvas{
 
-footer{color:var(--muted);font-size:12px;line-height:1.7;margin-top:20px}
+ width:100%;
+
+ height:100px;
+
+ background:#111a25;
+
+ border-radius:10px;
+
+ display:block;
+
+}
+
+footer{
+
+ color:var(--muted);
+
+ font-size:12px;
+
+ line-height:1.7;
+
+ margin-top:20px;
+
+}
 
 @media(max-width:560px){
 
  main{padding:18px 12px 36px}
 
- .grid,.results{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .results{grid-template-columns:repeat(2,minmax(0,1fr))}
 
- .part:last-child,.result:last-child{grid-column:span 2}
+ .result:last-child{grid-column:span 2}
 
 }
 
@@ -118,55 +482,97 @@ footer{color:var(--muted);font-size:12px;line-height:1.7;margin-top:20px}
 
   <h2>① 目標音を設定</h2>
 
-  <p class="hint">各パートが実際に鳴らす音（実音）を選択してください。プルダウンは上から高い音、下に行くほど低い音の順です。</p>
+  <p class="hint">
 
-  <div class="grid" id="targets">
+   各パートが実際に鳴らす音（実音）を選択してください。
 
-   <div class="part">
+   下の五線譜には選択した音が表示されます。
 
-    <label for="trp1">Trp. 1st</label>
+  </p>
 
-    <select id="trp1" aria-label="Trp. 1stの目標音"></select>
+  <div class="target-scroll">
 
-   </div>
+   <div class="target-row" id="targets">
 
-   <div class="part">
+    <div class="part">
 
-    <label for="trp2">Trp. 2nd</label>
+     <label for="trp1">Trp. 1st</label>
 
-    <select id="trp2" aria-label="Trp. 2ndの目標音"></select>
+     <select id="trp1" aria-label="Trp. 1stの目標音"></select>
 
-   </div>
+     <div class="clef-label">ト音記号・in C</div>
 
-   <div class="part">
+     <svg class="staff" id="staff-trp1" viewBox="0 0 170 155"></svg>
 
-    <label for="hr">Hr.</label>
+    </div>
 
-    <select id="hr" aria-label="Hr.の目標音"></select>
+    <div class="part">
 
-   </div>
+     <label for="trp2">Trp. 2nd</label>
 
-   <div class="part">
+     <select id="trp2" aria-label="Trp. 2ndの目標音"></select>
 
-    <label for="tb">Tb.</label>
+     <div class="clef-label">ト音記号・in C</div>
 
-    <select id="tb" aria-label="Tb.の目標音"></select>
+     <svg class="staff" id="staff-trp2" viewBox="0 0 170 155"></svg>
 
-   </div>
+    </div>
 
-   <div class="part">
+    <div class="part">
 
-    <label for="tub">Tub.</label>
+     <label for="hr">Hr.</label>
 
-    <select id="tub" aria-label="Tub.の目標音"></select>
+     <select id="hr" aria-label="Hr.の目標音"></select>
+
+     <div class="clef-label">ト音記号・in C</div>
+
+     <svg class="staff" id="staff-hr" viewBox="0 0 170 155"></svg>
+
+    </div>
+
+    <div class="part">
+
+     <label for="tb">Tb.</label>
+
+     <select id="tb" aria-label="Tb.の目標音"></select>
+
+     <div class="clef-label">ヘ音記号・in C</div>
+
+     <svg class="staff" id="staff-tb" viewBox="0 0 170 155"></svg>
+
+    </div>
+
+    <div class="part">
+
+     <label for="tub">Tub.</label>
+
+     <select id="tub" aria-label="Tub.の目標音"></select>
+
+     <div class="clef-label">ヘ音記号・in C</div>
+
+     <svg class="staff" id="staff-tub" viewBox="0 0 170 155"></svg>
+
+    </div>
 
    </div>
 
   </div>
 
-  <p class="hint">※マイクは実際に鳴っている音を拾うため、移調楽器も譜面上の音ではなく実音（コンサートピッチ）を選択してください。A4 = 440 Hz を基準に計算します。</p>
+  <p class="hint">
 
-  <p class="hint">※音名はドイツ式です。BはB♭、HはB♮を表します。</p>
+   ※五線譜はすべて実音（コンサートピッチ）で表示します。
+
+   B♭管トランペット・F管ホルンも移調せず、in Cで表示します。
+
+  </p>
+
+  <p class="hint">
+
+   ※音名はドイツ式です。BはB♭、HはB♮を表します。
+
+   A4 = 440 Hzを基準に計算します。
+
+  </p>
 
  </section>
 
@@ -182,9 +588,21 @@ footer{color:var(--muted);font-size:12px;line-height:1.7;margin-top:20px}
 
   </div>
 
-  <p class="hint">スマホではSafari/Chromeなどのブラウザで開き、マイク使用を許可してください。静かな場所で、5人が同時に一定の音量で伸ばすと分析しやすくなります。</p>
+  <p class="hint">
 
-  <div id="status" class="status">マイクは停止中です。目標音を設定してから「マイク開始」を押してください。</div>
+   スマホではSafari/Chromeなどのブラウザで開き、
+
+   マイク使用を許可してください。
+
+   静かな場所で、5人が同時に一定の音量で伸ばすと分析しやすくなります。
+
+  </p>
+
+  <div id="status" class="status">
+
+   マイクは停止中です。目標音を設定してから「マイク開始」を押してください。
+
+  </div>
 
   <div style="margin-top:12px">
 
@@ -198,7 +616,13 @@ footer{color:var(--muted);font-size:12px;line-height:1.7;margin-top:20px}
 
   <h2>③ パート別の推定結果</h2>
 
-  <p class="hint">入力した目標音に近い周波数成分を探します。±10セント以内を「目標に近い」と表示します。</p>
+  <p class="hint">
+
+   入力した目標音に近い周波数成分を探します。
+
+   ±10セント以内を「目標に近い」と表示します。
+
+  </p>
 
   <div class="results" id="results"></div>
 
@@ -208,13 +632,23 @@ footer{color:var(--muted);font-size:12px;line-height:1.7;margin-top:20px}
 
   <h2>④ 全体判定</h2>
 
-  <div id="summary" class="status">分析結果がここに表示されます。</div>
+  <div id="summary" class="status">
+
+   分析結果がここに表示されます。
+
+  </div>
 
  </section>
 
  <footer>
 
- この試作版はマイク音声のスペクトルから目標周波数付近のピークを探す方式です。実際の5人の音を完全に分離するものではありません。倍音・部屋の反響・音量差・同じ音域の重なりにより誤判定することがあります。パート特定の精度を上げるには、楽器編成や各パートの音域に合わせた音源分離・追跡処理が必要です。マイク音声はこのページ内で処理し、録音・送信しません。
+  この試作版はマイク音声のスペクトルから目標周波数付近のピークを探す方式です。
+
+  実際の5人の音を完全に分離するものではありません。
+
+  倍音・部屋の反響・音量差・同じ音域の重なりにより誤判定することがあります。
+
+  マイク音声はこのページ内で処理し、録音・送信しません。
 
  </footer>
 
@@ -234,7 +668,19 @@ const canvas=$('#spectrum');
 
 const ctx=canvas.getContext('2d');
 
-const names=['Trp. 1st','Trp. 2nd','Hr.','Tb.','Tub.'];
+const names=[
+
+ 'Trp. 1st',
+
+ 'Trp. 2nd',
+
+ 'Hr.',
+
+ 'Tb.',
+
+ 'Tub.'
+
+];
 
 const targetSelects=[
 
@@ -247,6 +693,34 @@ const targetSelects=[
  $('#tb'),
 
  $('#tub')
+
+];
+
+const staffIds=[
+
+ 'staff-trp1',
+
+ 'staff-trp2',
+
+ 'staff-hr',
+
+ 'staff-tb',
+
+ 'staff-tub'
+
+];
+
+const clefs=[
+
+ 'treble',
+
+ 'treble',
+
+ 'treble',
+
+ 'bass',
+
+ 'bass'
 
 ];
 
@@ -276,7 +750,7 @@ function midiToGermanNote(midi){
 
 // 上から高い音、下に行くほど低い音
 
-function fillNoteSelect(select, lowMidi, highMidi, defaultNote){
+function fillNoteSelect(select,lowMidi,highMidi,defaultNote){
 
  for(let midi=highMidi;midi>=lowMidi;midi--){
 
@@ -286,7 +760,11 @@ function fillNoteSelect(select, lowMidi, highMidi, defaultNote){
 
   option.textContent=midiToGermanNote(midi);
 
-  if(option.value===defaultNote)option.selected=true;
+  if(option.value===defaultNote){
+
+   option.selected=true;
+
+  }
 
   select.appendChild(option);
 
@@ -294,7 +772,7 @@ function fillNoteSelect(select, lowMidi, highMidi, defaultNote){
 
 }
 
-// 各パートの音域を設定
+// 各パートの音域
 
 // MIDI番号：C4=60、A4=69
 
@@ -310,11 +788,9 @@ fillNoteSelect($('#tub'),29,60,'C2');  // F1～C4
 
 const targetInputs=targetSelects;
 
-let audioCtx, analyser, source, stream, raf=0, data;
+// 音名を解析
 
-// ドイツ式音名を周波数に変換
-
-function noteToHz(s){
+function parseGermanNote(s){
 
  const m=s.trim().match(/^(Cis|Dis|Fis|Gis|[CDEFGABH])(-?\d+)$/);
 
@@ -348,9 +824,27 @@ function noteToHz(s){
 
  };
 
- const pitch=semis[m[1]];
+ return {
 
- const midi=(Number(m[2])+1)*12+pitch;
+  name:m[1],
+
+  octave:Number(m[2]),
+
+  pitch:semis[m[1]]
+
+ };
+
+}
+
+// ドイツ式音名を周波数に変換
+
+function noteToHz(s){
+
+ const parsed=parseGermanNote(s);
+
+ if(!parsed)return null;
+
+ const midi=(parsed.octave+1)*12+parsed.pitch;
 
  return 440*Math.pow(2,(midi-69)/12);
 
@@ -381,6 +875,318 @@ function hzToNote(hz){
  };
 
 }
+
+// SVG要素を作成する
+
+function svgElement(tag,attrs={}){
+
+ const el=document.createElementNS(
+
+  'http://www.w3.org/2000/svg',
+
+  tag
+
+ );
+
+ for(const [key,value] of Object.entries(attrs)){
+
+  el.setAttribute(key,value);
+
+ }
+
+ return el;
+
+}
+
+// 五線譜を描画
+
+function drawStaff(svgId,noteName,clef){
+
+ const svg=document.getElementById(svgId);
+
+ svg.innerHTML='';
+
+ const parsed=parseGermanNote(noteName);
+
+ if(!parsed)return;
+
+ // 五線譜の線
+
+ const topY=34;
+
+ const bottomY=82;
+
+ const spacing=12;
+
+ for(let i=0;i<5;i++){
+
+  const y=topY+i*spacing;
+
+  svg.appendChild(svgElement('line',{
+
+   x1:10,
+
+   y1:y,
+
+   x2:160,
+
+   y2:y
+
+  }));
+
+ }
+
+ // ト音記号・ヘ音記号
+
+ const clefText=svgElement('text',{
+
+  x:14,
+
+  y:clef==='treble'?70:70,
+
+  class:'clef'
+
+ });
+
+ clefText.textContent=clef==='treble'?'𝄞':'𝄢';
+
+ svg.appendChild(clefText);
+
+ // 五線譜の基準音
+
+ // ト音記号：下からE4
+
+ // ヘ音記号：下からG2
+
+ const baseLetter=clef==='treble'?'E':'G';
+
+ const baseOctave=clef==='treble'?4:2;
+
+ // Hも五線譜上ではBの位置に置く
+
+ const letter=parsed.name==='H'?'B':
+
+              parsed.name==='B'?'B':
+
+              parsed.name.replace(/is$/,'');
+
+ const letters=['C','D','E','F','G','A','B'];
+
+ const baseIndex=baseOctave*7+letters.indexOf(baseLetter);
+
+ const noteIndex=parsed.octave*7+letters.indexOf(letter);
+
+ const steps=noteIndex-baseIndex;
+
+ // 1段階につき五線譜の半間隔
+
+ const noteY=bottomY-steps*6;
+
+ const noteX=116;
+
+ // 五線譜の外側に必要な加線を描く
+
+ if(noteY<topY){
+
+  for(let y=topY-12;y>=noteY-1;y-=12){
+
+   svg.appendChild(svgElement('line',{
+
+    x1:noteX-12,
+
+    y1:y,
+
+    x2:noteX+12,
+
+    y2:y,
+
+    class:'ledger'
+
+   }));
+
+  }
+
+ }
+
+ if(noteY>bottomY){
+
+  for(let y=bottomY+12;y<=noteY+1;y+=12){
+
+   svg.appendChild(svgElement('line',{
+
+    x1:noteX-12,
+
+    y1:y,
+
+    x2:noteX+12,
+
+    y2:y,
+
+    class:'ledger'
+
+   }));
+
+  }
+
+ }
+
+ // 臨時記号
+
+ let accidental='';
+
+ if(['Cis','Dis','Fis','Gis'].includes(parsed.name)){
+
+  accidental='♯';
+
+ }
+
+ else if(parsed.name==='B'){
+
+  accidental='♭';
+
+ }
+
+ if(accidental){
+
+  const acc=svgElement('text',{
+
+   x:88,
+
+   y:noteY+7,
+
+   class:'accidental'
+
+  });
+
+  acc.textContent=accidental;
+
+  svg.appendChild(acc);
+
+ }
+
+ // 音符の符頭
+
+ const head=svgElement('ellipse',{
+
+  cx:noteX,
+
+  cy:noteY,
+
+  rx:7,
+
+  ry:5,
+
+  class:'notehead',
+
+  transform:`rotate(-20 ${noteX} ${noteY})`
+
+ });
+
+ svg.appendChild(head);
+
+ // 音符の棒
+
+ // 高い音は下向き、低い音は上向き
+
+ if(noteY>=58){
+
+  svg.appendChild(svgElement('line',{
+
+   x1:noteX+6,
+
+   y1:noteY,
+
+   x2:noteX+6,
+
+   y2:noteY-34,
+
+   class:'stem'
+
+  }));
+
+ }
+
+ else{
+
+  svg.appendChild(svgElement('line',{
+
+   x1:noteX-6,
+
+   y1:noteY,
+
+   x2:noteX-6,
+
+   y2:noteY+34,
+
+   class:'stem'
+
+  }));
+
+ }
+
+ // 音名表示
+
+ const label=svgElement('text',{
+
+  x:noteX,
+
+  y:148,
+
+  class:'note-name'
+
+ });
+
+ label.textContent=noteName;
+
+ svg.appendChild(label);
+
+}
+
+// 全パートの五線譜を更新
+
+function updateAllStaffs(){
+
+ targetSelects.forEach((select,i)=>{
+
+  drawStaff(
+
+   staffIds[i],
+
+   select.value,
+
+   clefs[i]
+
+  );
+
+ });
+
+}
+
+// プルダウン変更時に五線譜も更新
+
+targetSelects.forEach(select=>{
+
+ select.addEventListener('change',()=>{
+
+  updateAllStaffs();
+
+  if(!analyser){
+
+   render();
+
+  }
+
+ });
+
+});
+
+// 初期表示
+
+updateAllStaffs();
+
+let audioCtx,analyser,source,stream,raf=0,data;
+
+// 音程検出
 
 function peakNear(freq){
 
@@ -446,6 +1252,8 @@ function peakNear(freq){
 
 }
 
+// スペクトル表示
+
 function drawSpectrum(){
 
  analyser.getFloatFrequencyData(data);
@@ -481,6 +1289,8 @@ function drawSpectrum(){
  ctx.stroke();
 
 }
+
+// 結果表示
 
 function render(){
 
@@ -590,13 +1400,17 @@ function render(){
 
  if(valid===0){
 
-  summary.textContent='まだ有効な音を検出できていません。5人で音を伸ばし、マイクとの距離や音量を調整してください。';
+  summary.textContent=
+
+   'まだ有効な音を検出できていません。5人で音を伸ばし、マイクとの距離や音量を調整してください。';
 
  }
 
  else if(bad===0){
 
-  summary.textContent='検出できた音は、すべて目標音の±10セント以内です。ただし、検出できたことが各パートの正確な分離を意味するわけではありません。';
+  summary.textContent=
+
+   '検出できた音は、すべて目標音の±10セント以内です。ただし、検出できたことが各パートの正確な分離を意味するわけではありません。';
 
  }
 
@@ -609,6 +1423,8 @@ function render(){
  }
 
 }
+
+// 分析ループ
 
 async function tick(){
 
@@ -623,6 +1439,8 @@ async function tick(){
  raf=requestAnimationFrame(tick);
 
 }
+
+// マイク開始
 
 $('#start').onclick=async()=>{
 
@@ -664,7 +1482,9 @@ $('#start').onclick=async()=>{
 
   $('#stop').disabled=false;
 
-  statusBox.textContent='マイク入力中です。5つの音を同時に伸ばしてください。';
+  statusBox.textContent=
+
+   'マイク入力中です。5つの音を同時に伸ばしてください。';
 
   statusBox.className='status live';
 
@@ -681,6 +1501,8 @@ $('#start').onclick=async()=>{
  }
 
 };
+
+// マイク停止
 
 $('#stop').onclick=()=>{
 
@@ -706,17 +1528,7 @@ $('#stop').onclick=()=>{
 
 };
 
-// 音を変更したら分析結果も更新
-
-targetInputs.forEach(x=>{
-
- x.addEventListener('change',()=>{
-
-  if(!analyser)render();
-
- });
-
-});
+// 初期結果表示
 
 render();
 
