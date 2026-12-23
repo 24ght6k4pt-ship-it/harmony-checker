@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harmony Checker</title>
+<style>
+:root{color-scheme:dark;--bg:#10151d;--panel:#1a2431;--line:#2c3949;--muted:#9eacbc;--text:#f3f6fa;--accent:#72d6bd;--red:#ff7b82;--yellow:#ffd27a}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#10151d,#172333);color:var(--text);font:15px system-ui,-apple-system,"Noto Sans JP",sans-serif}
+main{max-width:850px;margin:auto;padding:24px 16px 48px}.top{display:flex;align-items:center;gap:12px;margin-bottom:20px}.logo{width:46px;height:46px;border-radius:14px;background:#23483f;display:grid;place-items:center;color:var(--accent);font-size:24px}
+h1{font-size:23px;margin:0} .sub{color:var(--muted);font-size:13px;margin-top:3px}
+.card{background:rgba(26,36,49,.94);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+h2{font-size:16px;margin:0 0 12px}.hint{color:var(--muted);font-size:13px;line-height:1.65}
+.controls{display:flex;gap:10px;flex-wrap:wrap}.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:700;font-size:14px;cursor:pointer}.primary{background:var(--accent);color:#10221e}.secondary{background:#2a394a;color:var(--text)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.part{background:#121b26;border:1px solid var(--line);border-radius:12px;padding:10px 8px;min-width:0}.part label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}.part input{width:100%;min-width:0;background:#202d3b;border:1px solid #3a4a5d;border-radius:8px;padding:9px 5px;color:white;font-size:17px;text-align:center;text-transform:uppercase}
+.results{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.result{background:#121b26;border:1px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center}.result .name{font-size:12px;color:var(--muted)}.note{font-size:23px;font-weight:750;margin:7px 0}.cents{font-size:13px;font-weight:700}.ok{color:var(--accent)}.bad{color:var(--red)}.unknown{color:var(--muted)}
+.meter{height:7px;background:#2b3948;border-radius:8px;overflow:hidden;margin-top:9px}.meter span{display:block;height:100%;width:50%;background:var(--accent);border-radius:8px}
+.status{font-size:14px;padding:12px;border-radius:10px;background:#121b26;color:var(--muted);line-height:1.6}.status.live{color:var(--accent)}.status.warn{color:var(--yellow)}
+canvas{width:100%;height:100px;background:#111a25;border-radius:10px;display:block}
+footer{color:var(--muted);font-size:12px;line-height:1.7;margin-top:20px}
+@media(max-width:560px){main{padding:18px 12px 36px}.grid,.results{grid-template-columns:repeat(2,minmax(0,1fr))}.part:last-child,.result:last-child{grid-column:span 2}}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><div class="logo">♫</div><div><h1>Harmony Checker</h1><div class="sub">金管五重奏・和音バランスチェック（試作版）</div></div></div>
+ <section class="card">
+  <h2>① 目標音を設定</h2>
+  <p class="hint">各パートが実際に鳴らす音（実音）を入力してください。Trp. 1st / Trp. 2nd / Hr. / Tb. / Tub. の順です。例：C4、E4、G4、C5、E5。</p>
+  <div class="grid" id="targets">
+   <div class="part"><label>Trp. 1st</label><input value="C4" aria-label="Trp. 1stの目標音"></div>
+   <div class="part"><label>Trp. 2nd</label><input value="E4" aria-label="Trp. 2ndの目標音"></div>
+   <div class="part"><label>Hr.</label><input value="G4" aria-label="Hr.の目標音"></div>
+   <div class="part"><label>Tb.</label><input value="C5" aria-label="Tb.の目標音"></div>
+   <div class="part"><label>Tub.</label><input value="E5" aria-label="Tub.の目標音"></div>
+  </div>
+  <p class="hint">※マイクは実際に鳴っている音を拾うため、移調楽器も譜面上の音ではなく実音（コンサートピッチ）を入力してください。A4 = 440 Hz を基準に計算します。</p>
+ </section>
+ <section class="card">
+  <h2>② 演奏を分析</h2>
+  <div class="controls"><button class="btn primary" id="start">● マイク開始</button><button class="btn secondary" id="stop" disabled>停止</button></div>
+  <p class="hint">スマホではSafari/Chromeなどのブラウザで開き、マイク使用を許可してください。静かな場所で、5人が同時に一定の音量で伸ばすと分析しやすくなります。</p>
+  <div id="status" class="status">マイクは停止中です。目標音を設定してから「マイク開始」を押してください。</div>
+  <div style="margin-top:12px"><canvas id="spectrum" width="800" height="120"></canvas></div>
+ </section>
+ <section class="card">
+  <h2>③ パート別の推定結果</h2>
+  <p class="hint">入力した目標音に近い周波数成分を探します。±10セント以内を「目標に近い」と表示します。</p>
+  <div class="results" id="results"></div>
+ </section>
+ <section class="card">
+  <h2>④ 全体判定</h2>
+  <div id="summary" class="status">分析結果がここに表示されます。</div>
+ </section>
+ <footer>この試作版はマイク音声のスペクトルから目標周波数付近のピークを探す方式です。実際の5人の音を完全に分離するものではありません。倍音・部屋の反響・音量差・同じ音域の重なりにより誤判定することがあります。パート特定の精度を上げるには、楽器編成や各パートの音域に合わせた音源分離・追跡処理が必要です。マイク音声はこのページ内で処理し、録音・送信しません。</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const targetInputs=[...document.querySelectorAll('#targets input')];
+const resultRoot=$('#results'), statusBox=$('#status'), summary=$('#summary'), canvas=$('#spectrum'), ctx=canvas.getContext('2d');
+const names=['Trp. 1st','Trp. 2nd','Hr.','Tb.','Tub.'];
+let audioCtx, analyser, source, stream, raf=0, data;
+function noteToHz(s){
+ const m=s.trim().match(/^([A-Ga-g])([#b]?)(-?\\d+)$/); if(!m)return null;
+ const semis={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+ let n=semis[m[1].toUpperCase()]+(m[2]==='#'?1:m[2]==='b'?-1:0);
+ let midi=(Number(m[3])+1)*12+n; return 440*Math.pow(2,(midi-69)/12);
+}
+function hzToNote(hz){
+ const midi=Math.round(69+12*Math.log2(hz/440)), cents=Math.round(1200*Math.log2(hz/(440*Math.pow(2,(midi-69)/12))));
+ const ns=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+ return {note:ns[(midi%12+12)%12]+(Math.floor(midi/12)-1),cents};
+}
+function peakNear(freq){
+ const sr=audioCtx.sampleRate, n=analyser.fftSize, binHz=sr/n;
+ const lo=Math.max(1,Math.floor(freq*Math.pow(2,-45/1200)/binHz));
+ const hi=Math.min(data.length-2,Math.ceil(freq*Math.pow(2,45/1200)/binHz));
+ let best=-1, idx=-1;
+ for(let i=lo;i<=hi;i++) if(data[i]>best){best=data[i];idx=i;}
+ if(idx<0 || best< -88)return null;
+ const a=data[idx-1],b=data[idx],c=data[idx+1],den=a-2*b+c;
+ const offset=den?0.5*(a-c)/den:0;
+ const measured=(idx+offset)*binHz;
+ return {hz:measured,db:best,cents:1200*Math.log2(measured/freq)};
+}
+function drawSpectrum(){
+ analyser.getFloatFrequencyData(data); ctx.clearRect(0,0,canvas.width,canvas.height);
+ ctx.fillStyle='#111a25';ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.beginPath();ctx.strokeStyle='#72d6bd';ctx.lineWidth=2;
+ for(let x=0;x<canvas.width;x++){let i=Math.floor(x/canvas.width*data.length);let y=canvas.height-(Math.max(0,Math.min(80,(data[i]+100)*1.15))); if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+ ctx.stroke();
+}
+function render(){
+ const targets=targetInputs.map(x=>noteToHz(x.value));
+ const found=targets.map(f=>f?peakNear(f):null);
+ resultRoot.innerHTML='';
+ let bad=0, valid=0;
+ found.forEach((r,i)=>{
+  const card=document.createElement('div');card.className='result';
+  const name=document.createElement('div');name.className='name';name.textContent=names[i];card.append(name);
+  const note=document.createElement('div');note.className='note';
+  const cents=document.createElement('div');cents.className='cents';
+  const target=targetInputs[i].value.trim();
+  if(!targets[i]){note.textContent='入力エラー';cents.textContent='音名を確認';cents.className+=' unknown';}
+  else if(!r){note.textContent='未検出';cents.textContent='信号が弱い';cents.className+=' unknown';}
+  else{
+   valid++;const abs=Math.abs(r.cents);if(abs>10)bad++;
+   note.textContent=hzToNote(r.hz).note;
+   cents.textContent=(r.cents>0?'+':'')+r.cents.toFixed(1)+' cent';
+   cents.className+=' '+(abs<=10?'ok':'bad');
+   const small=document.createElement('div');small.className='hint';small.textContent='目標 '+target+' / '+r.hz.toFixed(1)+' Hz';card.append(small);
+   const meter=document.createElement('div');meter.className='meter';const bar=document.createElement('span');bar.style.width=Math.max(0,Math.min(100,50+r.cents*2))+'%';bar.style.background=abs<=10?'#72d6bd':'#ff7b82';meter.append(bar);card.append(meter);
+  }
+  card.append(note,cents);resultRoot.append(card);
+ });
+ if(valid===0)summary.textContent='まだ有効な音を検出できていません。5人で音を伸ばし、マイクとの距離や音量を調整してください。';
+ else if(bad===0)summary.textContent='検出できた音は、すべて目標音の±10セント以内です。ただし、検出できたことが各パートの正確な分離を意味するわけではありません。';
+ else summary.textContent=`目標音から10セントを超える成分が ${bad} パート分あります。赤い表示を確認してください。これは目標周波数付近の音の候補であり、演奏者を確実に特定した結果ではありません。`;
+}
+async function tick(){if(!analyser)return;analyser.getFloatFrequencyData(data);drawSpectrum();render();raf=requestAnimationFrame(tick);}
+$('#start').onclick=async()=>{
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  analyser=audioCtx.createAnalyser();analyser.fftSize=16384;analyser.smoothingTimeConstant=.35;
+  source=audioCtx.createMediaStreamSource(stream);source.connect(analyser);data=new Float32Array(analyser.frequencyBinCount);
+  $('#start').disabled=true;$('#stop').disabled=false;statusBox.textContent='マイク入力中です。5つの音を同時に伸ばしてください。';statusBox.className='status live';
+  tick();
+ }catch(e){statusBox.textContent='マイクを開始できませんでした。ブラウザのマイク許可を確認し、HTTPSまたはlocalhostで開いてください。 ('+e.message+')';statusBox.className='status warn';}
+};
+$('#stop').onclick=()=>{
+ cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());if(audioCtx)audioCtx.close();
+ stream=null;audioCtx=null;analyser=null;$('#start').disabled=false;$('#stop').disabled=true;
+ statusBox.textContent='マイクを停止しました。';statusBox.className='status';
+};
+targetInputs.forEach(x=>x.addEventListener('change',()=>{if(!analyser)render();}));
+render();
+</script>
+</body></html>
