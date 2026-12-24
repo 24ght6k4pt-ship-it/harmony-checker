@@ -122,6 +122,7 @@ footer{color:var(--muted);font-size:12px;line-height:1.7;margin-top:20px}
 </head>
 <body>
 <main>
+
 <div class="top">
  <div class="logo">♫</div>
  <div>
@@ -136,48 +137,57 @@ footer{color:var(--muted);font-size:12px;line-height:1.7;margin-top:20px}
  各パートが実際に鳴らす音（実音）を選択してください。
  演奏しないパートは「休み」を選択できます。
  </p>
+
  <div class="target-scroll">
   <div class="target-row" id="targets">
+
    <div class="part">
     <label for="trp1">Trp. 1st</label>
     <select id="trp1" aria-label="Trp. 1stの目標音"></select>
     <div class="clef-label">ト音記号・in C</div>
     <svg class="staff" id="staff-trp1" viewBox="0 0 170 155"></svg>
    </div>
+
    <div class="part">
     <label for="trp2">Trp. 2nd</label>
     <select id="trp2" aria-label="Trp. 2ndの目標音"></select>
     <div class="clef-label">ト音記号・in C</div>
     <svg class="staff" id="staff-trp2" viewBox="0 0 170 155"></svg>
    </div>
+
    <div class="part">
     <label for="hr">Hr.</label>
     <select id="hr" aria-label="Hr.の目標音"></select>
     <div class="clef-label">ト音記号・in C</div>
     <svg class="staff" id="staff-hr" viewBox="0 0 170 155"></svg>
    </div>
+
    <div class="part">
     <label for="tb">Tb.</label>
     <select id="tb" aria-label="Tb.の目標音"></select>
     <div class="clef-label">ヘ音記号・in C</div>
     <svg class="staff" id="staff-tb" viewBox="0 0 170 155"></svg>
    </div>
+
    <div class="part">
     <label for="tub">Tub.</label>
     <select id="tub" aria-label="Tub.の目標音"></select>
     <div class="clef-label">ヘ音記号・in C</div>
     <svg class="staff" id="staff-tub" viewBox="0 0 170 155"></svg>
    </div>
+
   </div>
  </div>
+
  <p class="hint">
  ※五線譜はすべて実音（コンサートピッチ）で表示します。
  B♭管トランペット・F管ホルンも移調せず、in Cで表示します。
  </p>
  <p class="hint">
  ※音名はドイツ式です。BはB♭、HはB♮を表します。
- A4 = 440 Hzを基準に計算します。
+ A4 = 442 Hzを基準に計算します。
  </p>
+
  <div class="preset-area">
   <h3>プリセット</h3>
   <p class="hint">現在の5パートの設定を名前を付けて保存できます。</p>
@@ -190,18 +200,22 @@ footer{color:var(--muted);font-size:12px;line-height:1.7;margin-top:20px}
 
 <section class="card">
  <h2>② 演奏を分析</h2>
+
  <div class="controls">
   <button class="btn primary" id="start">● マイク開始</button>
   <button class="btn secondary" id="stop" disabled>停止</button>
  </div>
+
  <p class="hint">
  スマホではSafari/Chromeなどのブラウザで開き、
  マイク使用を許可してください。
  静かな場所で、演奏するパートが同時に一定の音量で伸ばすと分析しやすくなります。
  </p>
+
  <div id="status" class="status">
  マイクは停止中です。目標音を設定してから「マイク開始」を押してください。
  </div>
+
  <div style="margin-top:12px">
   <canvas id="spectrum" width="800" height="120"></canvas>
  </div>
@@ -229,6 +243,7 @@ footer{color:var(--muted);font-size:12px;line-height:1.7;margin-top:20px}
  マイク音声はこのページ内で処理し、録音・送信しません。
  プリセットはこの端末のブラウザ内に保存されます。
 </footer>
+
 </main>
 
 <script>
@@ -246,6 +261,9 @@ const clefs=['treble','treble','treble','bass','bass'];
 const REST='REST';
 const PRESET_KEY='harmonyCheckerPresets_v1';
 
+// 基準ピッチ A4 = 442Hz
+const A4=442;
+
 const noteNames=['C','Cis','D','Dis','E','F','Fis','G','Gis','A','B','H'];
 
 function midiToGermanNote(midi){
@@ -262,6 +280,7 @@ function fillNoteSelect(select,lowMidi,highMidi,defaultNote){
   if(option.value===defaultNote)option.selected=true;
   select.appendChild(option);
  }
+
  const restOption=document.createElement('option');
  restOption.value=REST;
  restOption.textContent='休み';
@@ -279,56 +298,90 @@ const targetInputs=targetSelects;
 function parseGermanNote(s){
  const m=s.trim().match(/^(Cis|Dis|Fis|Gis|[CDEFGABH])(-?\d+)$/);
  if(!m)return null;
- const semis={C:0,Cis:1,D:2,Dis:3,E:4,F:5,Fis:6,G:7,Gis:8,A:9,B:10,H:11};
- return {name:m[1],octave:Number(m[2]),pitch:semis[m[1]]};
+
+ const semis={
+  C:0,Cis:1,D:2,Dis:3,E:4,F:5,
+  Fis:6,G:7,Gis:8,A:9,B:10,H:11
+ };
+
+ return {
+  name:m[1],
+  octave:Number(m[2]),
+  pitch:semis[m[1]]
+ };
 }
 
+// A4=442Hzを基準に周波数を計算
 function noteToHz(s){
  const parsed=parseGermanNote(s);
  if(!parsed)return null;
+
  const midi=(parsed.octave+1)*12+parsed.pitch;
- return 440*Math.pow(2,(midi-69)/12);
+ return A4*Math.pow(2,(midi-69)/12);
 }
 
+// A4=442Hzを基準に音名を計算
 function hzToNote(hz){
- const midi=Math.round(69+12*Math.log2(hz/440));
- const cents=Math.round(1200*Math.log2(hz/(440*Math.pow(2,(midi-69)/12))));
- return {note:midiToGermanNote(midi),cents};
+ const midi=Math.round(69+12*Math.log2(hz/A4));
+ const cents=Math.round(
+  1200*Math.log2(hz/(A4*Math.pow(2,(midi-69)/12)))
+ );
+
+ return {
+  note:midiToGermanNote(midi),
+  cents
+ };
 }
 
 function svgElement(tag,attrs={}){
  const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
- for(const [key,value] of Object.entries(attrs))el.setAttribute(key,value);
+ for(const [key,value] of Object.entries(attrs)){
+  el.setAttribute(key,value);
+ }
  return el;
 }
 
 function drawStaff(svgId,noteName,clef){
  const svg=document.getElementById(svgId);
  svg.innerHTML='';
+
  const topY=34;
  const bottomY=82;
  const spacing=12;
 
  for(let i=0;i<5;i++){
   const y=topY+i*spacing;
-  svg.appendChild(svgElement('line',{x1:10,y1:y,x2:160,y2:y}));
+  svg.appendChild(svgElement('line',{
+   x1:10,y1:y,x2:160,y2:y
+  }));
  }
 
- const clefText=svgElement('text',{x:14,y:70,class:'clef'});
+ const clefText=svgElement('text',{
+  x:14,y:70,class:'clef'
+ });
+
  clefText.textContent=clef==='treble'?'𝄞':'𝄢';
  svg.appendChild(clefText);
 
  if(noteName===REST){
   const rest=svgElement('path',{
    d:'M111 28 L123 43 L114 55 L126 68 L116 82 L122 88',
-   fill:'none',class:'rest-symbol',
-   'stroke-width':5,'stroke-linecap':'round'
+   fill:'none',
+   class:'rest-symbol',
+   'stroke-width':5,
+   'stroke-linecap':'round'
   });
+
   svg.appendChild(rest);
+
   svg.appendChild(svgElement('circle',{
    cx:122,cy:88,r:3.5,fill:'#72d6bd'
   }));
-  const label=svgElement('text',{x:116,y:148,class:'note-name'});
+
+  const label=svgElement('text',{
+   x:116,y:148,class:'note-name'
+  });
+
   label.textContent='休み';
   svg.appendChild(label);
   return;
@@ -339,10 +392,16 @@ function drawStaff(svgId,noteName,clef){
 
  const baseLetter=clef==='treble'?'E':'G';
  const baseOctave=clef==='treble'?4:2;
- const letter=parsed.name==='H'?'B':parsed.name==='B'?'B':parsed.name.replace(/is$/,'');
+
+ const letter=parsed.name==='H'?'B':
+  parsed.name==='B'?'B':
+  parsed.name.replace(/is$/,'');
+
  const letters=['C','D','E','F','G','A','B'];
+
  const baseIndex=baseOctave*7+letters.indexOf(baseLetter);
  const noteIndex=parsed.octave*7+letters.indexOf(letter);
+
  const steps=noteIndex-baseIndex;
  const noteY=bottomY-steps*6;
  const noteX=116;
@@ -354,6 +413,7 @@ function drawStaff(svgId,noteName,clef){
    }));
   }
  }
+
  if(noteY>bottomY){
   for(let y=bottomY+12;y<=noteY+1;y+=12){
    svg.appendChild(svgElement('line',{
@@ -363,32 +423,48 @@ function drawStaff(svgId,noteName,clef){
  }
 
  let accidental='';
- if(['Cis','Dis','Fis','Gis'].includes(parsed.name))accidental='♯';
- else if(parsed.name==='B')accidental='♭';
+
+ if(['Cis','Dis','Fis','Gis'].includes(parsed.name)){
+  accidental='♯';
+ }else if(parsed.name==='B'){
+  accidental='♭';
+ }
 
  if(accidental){
-  const acc=svgElement('text',{x:88,y:noteY+7,class:'accidental'});
+  const acc=svgElement('text',{
+   x:88,y:noteY+7,class:'accidental'
+  });
+
   acc.textContent=accidental;
   svg.appendChild(acc);
  }
 
  const head=svgElement('ellipse',{
-  cx:noteX,cy:noteY,rx:7,ry:5,class:'notehead',
+  cx:noteX,cy:noteY,rx:7,ry:5,
+  class:'notehead',
   transform:`rotate(-20 ${noteX} ${noteY})`
  });
+
  svg.appendChild(head);
 
  if(noteY>=58){
   svg.appendChild(svgElement('line',{
-   x1:noteX+6,y1:noteY,x2:noteX+6,y2:noteY-34,class:'stem'
+   x1:noteX+6,y1:noteY,
+   x2:noteX+6,y2:noteY-34,
+   class:'stem'
   }));
  }else{
   svg.appendChild(svgElement('line',{
-   x1:noteX-6,y1:noteY,x2:noteX-6,y2:noteY+34,class:'stem'
+   x1:noteX-6,y1:noteY,
+   x2:noteX-6,y2:noteY+34,
+   class:'stem'
   }));
  }
 
- const label=svgElement('text',{x:noteX,y:148,class:'note-name'});
+ const label=svgElement('text',{
+  x:noteX,y:148,class:'note-name'
+ });
+
  label.textContent=noteName;
  svg.appendChild(label);
 }
@@ -401,6 +477,7 @@ function updateAllStaffs(){
 
 let audioCtx,analyser,source,stream,raf=0,data;
 
+// 目標周波数付近のピークを検出
 function peakNear(freq){
  if(!analyser||!audioCtx||!data)return null;
 
@@ -408,76 +485,102 @@ function peakNear(freq){
  const n=analyser.fftSize;
  const binHz=sr/n;
 
- // 目標音の±90セントまで検索範囲を拡大
  const lo=Math.max(
   1,
   Math.floor(freq*Math.pow(2,-90/1200)/binHz)
  );
+
  const hi=Math.min(
   data.length-2,
   Math.ceil(freq*Math.pow(2,90/1200)/binHz)
  );
 
- let best=-1,idx=-1;
+ let best=-Infinity;
+ let idx=-1;
 
  for(let i=lo;i<=hi;i++){
-  if(data[i]>best){
+  if(Number.isFinite(data[i])&&data[i]>best){
    best=data[i];
    idx=i;
   }
  }
 
- // 小さい音も検出対象にする（変更前：-88 dB）
- if(idx<0||best< -105)return null;
+ if(idx<0)return null;
 
  const a=data[idx-1];
  const b=data[idx];
  const c=data[idx+1];
+
  const den=a-2*b+c;
- const offset=den?0.5*(a-c)/den:0;
+ let offset=0;
+
+ if(Number.isFinite(den)&&Math.abs(den)>0.0001){
+  offset=0.5*(a-c)/den;
+  offset=Math.max(-0.5,Math.min(0.5,offset));
+ }
+
  const measured=(idx+offset)*binHz;
+
+ if(!Number.isFinite(measured)||measured<=0)return null;
 
  return {
   hz:measured,
   db:best,
-  cents:1200*Math.log2(measured/freq)
+  cents:1200*Math.log2(measured/freq),
+  detected:best>=-105
  };
 }
 
+// スペクトル表示
 function drawSpectrum(){
  if(!analyser||!data)return;
- analyser.getFloatFrequencyData(data);
+
  ctx.clearRect(0,0,canvas.width,canvas.height);
+
  ctx.fillStyle='#111a25';
  ctx.fillRect(0,0,canvas.width,canvas.height);
+
  ctx.beginPath();
  ctx.strokeStyle='#72d6bd';
  ctx.lineWidth=2;
 
  for(let x=0;x<canvas.width;x++){
   let i=Math.floor(x/canvas.width*data.length);
+  let value=data[i];
+
   let y=canvas.height-(
-   Math.max(0,Math.min(80,(data[i]+100)*1.15))
+   Math.max(0,Math.min(80,(value+100)*1.15))
   );
+
   if(x===0)ctx.moveTo(x,y);
   else ctx.lineTo(x,y);
  }
+
  ctx.stroke();
 }
 
+// 結果表示
 function render(){
- const targets=targetInputs.map(x=>x.value===REST?null:noteToHz(x.value));
- const found=targets.map(f=>f&&analyser?peakNear(f):null);
+ const targets=targetInputs.map(x=>
+  x.value===REST?null:noteToHz(x.value)
+ );
+
+ const found=targets.map(f=>
+  f&&analyser?peakNear(f):null
+ );
 
  resultRoot.innerHTML='';
+
  let bad=0;
  let valid=0;
  let activeCount=0;
  let restCount=0;
+ let weakCount=0;
 
  found.forEach((r,i)=>{
   const card=document.createElement('div');
   card.className='result';
+
   const name=document.createElement('div');
   name.className='name';
   name.textContent=names[i];
@@ -485,15 +588,19 @@ function render(){
 
   const note=document.createElement('div');
   note.className='note';
+
   const cents=document.createElement('div');
   cents.className='cents';
 
   if(targetInputs[i].value===REST){
    restCount++;
+
    note.textContent='休み';
    note.className='note rest-result';
+
    cents.textContent='解析対象外';
    cents.className='cents unknown';
+
    card.append(note,cents);
    resultRoot.append(card);
    return;
@@ -513,27 +620,56 @@ function render(){
   }
   else if(!r){
    note.textContent='未検出';
-   cents.textContent='信号が弱い';
+   cents.textContent='ピークなし';
    cents.className+=' unknown';
+  }
+  else if(!r.detected){
+   weakCount++;
+
+   note.textContent='信号弱';
+   cents.textContent=`最大 ${r.db.toFixed(1)} dB`;
+   cents.className+=' unknown';
+
+   const small=document.createElement('div');
+   small.className='hint';
+   small.textContent=
+    `目標 ${targetInputs[i].value} / 候補 ${r.hz.toFixed(1)} Hz`;
+
+   card.append(small);
   }
   else{
    valid++;
+
    const abs=Math.abs(r.cents);
    if(abs>10)bad++;
+
    note.textContent=hzToNote(r.hz).note;
-   cents.textContent=(r.cents>0?'+':'')+r.cents.toFixed(1)+' cent';
+
+   cents.textContent=
+    (r.cents>0?'+':'')+r.cents.toFixed(1)+' cent';
+
    cents.className+=' '+(abs<=10?'ok':'bad');
 
    const small=document.createElement('div');
    small.className='hint';
-   small.textContent='目標 '+targetInputs[i].value+' / '+r.hz.toFixed(1)+' Hz';
+
+   small.textContent=
+    '目標 '+targetInputs[i].value+
+    ' / '+r.hz.toFixed(1)+' Hz / '+r.db.toFixed(1)+' dB';
+
    card.append(small);
 
    const meter=document.createElement('div');
    meter.className='meter';
+
    const bar=document.createElement('span');
-   bar.style.width=Math.max(0,Math.min(100,50+r.cents*2))+'%';
-   bar.style.background=abs<=10?'#72d6bd':'#ff7b82';
+
+   bar.style.width=
+    Math.max(0,Math.min(100,50+r.cents*2))+'%';
+
+   bar.style.background=
+    abs<=10?'#72d6bd':'#ff7b82';
+
    meter.append(bar);
    card.append(meter);
   }
@@ -543,22 +679,32 @@ function render(){
  });
 
  if(activeCount===0){
-  summary.textContent='すべてのパートが休みです。音程チェックの対象がありません。';
+  summary.textContent=
+   'すべてのパートが休みです。音程チェックの対象がありません。';
  }
  else if(!analyser){
-  summary.textContent=`演奏するパートは ${activeCount} パート、休みは ${restCount} パートです。マイクを開始すると分析できます。`;
+  summary.textContent=
+   `演奏するパートは ${activeCount} パート、休みは ${restCount} パートです。マイクを開始してください。`;
+ }
+ else if(valid===0&&weakCount>0){
+  summary.textContent=
+   '音のピークは見つかりましたが、信号が弱い状態です。各パートのdB表示を確認してください。';
  }
  else if(valid===0){
-  summary.textContent='まだ有効な音を検出できていません。演奏するパートで音を伸ばし、マイクとの距離や音量を調整してください。';
+  summary.textContent=
+   '目標音付近に有効なピークが見つかりません。マイク入力や周波数範囲を確認してください。';
  }
  else if(bad===0&&valid===activeCount){
-  summary.textContent=`検出できた ${valid} パートの音は、すべて目標音の±10セント以内です。休みは ${restCount} パートです。ただし、各パートを完全に分離した結果ではありません。`;
+  summary.textContent=
+   `検出できた ${valid} パートの音は、すべて目標音の±10セント以内です。休みは ${restCount} パートです。ただし、各パートを完全に分離した結果ではありません。`;
  }
  else if(bad===0){
-  summary.textContent=`検出できた ${valid} パートはすべて目標音の±10セント以内です。まだ検出できていないパートがあります。休みは ${restCount} パートです。`;
+  summary.textContent=
+   `検出できた ${valid} パートはすべて目標音の±10セント以内です。未検出のパートがある可能性があります。休みは ${restCount} パートです。`;
  }
  else{
-  summary.textContent=`目標音から10セントを超える成分が ${bad} パート分あります。赤い表示を確認してください。休みは ${restCount} パートです。これは目標周波数付近の音の候補であり、演奏者を確実に特定した結果ではありません。`;
+  summary.textContent=
+   `目標音から10セントを超える成分が ${bad} パート分あります。赤い表示を確認してください。休みは ${restCount} パートです。`;
  }
 }
 
@@ -569,10 +715,12 @@ targetSelects.forEach(select=>{
  });
 });
 
+// プリセット読み込み
 function getPresets(){
  try{
   const saved=localStorage.getItem(PRESET_KEY);
   if(!saved)return [];
+
   const parsed=JSON.parse(saved);
   return Array.isArray(parsed)?parsed:[];
  }catch(e){
@@ -581,6 +729,7 @@ function getPresets(){
  }
 }
 
+// プリセット保存
 function savePresets(presets){
  try{
   localStorage.setItem(PRESET_KEY,JSON.stringify(presets));
@@ -591,9 +740,11 @@ function savePresets(presets){
  }
 }
 
+// プリセット一覧表示
 function renderPresets(){
  const root=$('#presetList');
  const presets=getPresets();
+
  root.innerHTML='';
 
  if(presets.length===0){
@@ -620,13 +771,20 @@ function renderPresets(){
 
    targetSelects.forEach((select,i)=>{
     const value=preset.values[i];
-    const exists=Array.from(select.options).some(option=>option.value===value);
+
+    const exists=Array.from(select.options).some(
+     option=>option.value===value
+    );
+
     if(exists)select.value=value;
    });
 
    updateAllStaffs();
    render();
-   statusBox.textContent=`プリセット「${preset.name}」を読み込みました。`;
+
+   statusBox.textContent=
+    `プリセット「${preset.name}」を読み込みました。`;
+
    statusBox.className='status live';
   });
 
@@ -637,8 +795,10 @@ function renderPresets(){
   del.addEventListener('click',()=>{
    const ok=confirm(`「${preset.name}」を削除しますか？`);
    if(!ok)return;
+
    const current=getPresets();
    current.splice(index,1);
+
    if(savePresets(current))renderPresets();
   });
 
@@ -647,9 +807,12 @@ function renderPresets(){
  });
 }
 
+// プリセット登録
 $('#savePreset').addEventListener('click',()=>{
  const name=prompt('プリセットの名前を入力してください。');
+
  if(name===null)return;
+
  const trimmed=name.trim();
 
  if(!trimmed){
@@ -658,18 +821,31 @@ $('#savePreset').addEventListener('click',()=>{
  }
 
  const presets=getPresets();
- const existingIndex=presets.findIndex(p=>p.name===trimmed);
+
+ const existingIndex=presets.findIndex(
+  p=>p.name===trimmed
+ );
 
  if(existingIndex!==-1){
-  const ok=confirm(`「${trimmed}」はすでに登録されています。上書きしますか？`);
+  const ok=confirm(
+   `「${trimmed}」はすでに登録されています。上書きしますか？`
+  );
+
   if(!ok)return;
  }
 
  const values=targetSelects.map(select=>select.value);
- const newPreset={name:trimmed,values:values};
 
- if(existingIndex!==-1)presets[existingIndex]=newPreset;
- else presets.push(newPreset);
+ const newPreset={
+  name:trimmed,
+  values:values
+ };
+
+ if(existingIndex!==-1){
+  presets[existingIndex]=newPreset;
+ }else{
+  presets.push(newPreset);
+ }
 
  if(savePresets(presets)){
   renderPresets();
@@ -677,14 +853,18 @@ $('#savePreset').addEventListener('click',()=>{
  }
 });
 
-async function tick(){
+// 分析ループ
+function tick(){
  if(!analyser)return;
+
  analyser.getFloatFrequencyData(data);
  drawSpectrum();
  render();
+
  raf=requestAnimationFrame(tick);
 }
 
+// マイク開始
 $('#start').onclick=async()=>{
  try{
   stream=await navigator.mediaDevices.getUserMedia({
@@ -695,40 +875,59 @@ $('#start').onclick=async()=>{
    }
   });
 
-  audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  audioCtx=new(
+   window.AudioContext||window.webkitAudioContext
+  )();
 
-  // iPhoneなどでAudioContextが停止状態なら再開する
   if(audioCtx.state==='suspended'){
    await audioCtx.resume();
   }
 
   analyser=audioCtx.createAnalyser();
-  analyser.fftSize=16384;
+
+  // FFTサイズを32768に変更
+  analyser.fftSize=32768;
+
+  // 解析可能な音量範囲
+  analyser.minDecibels=-120;
+  analyser.maxDecibels=-20;
+
   analyser.smoothingTimeConstant=.35;
 
   source=audioCtx.createMediaStreamSource(stream);
   source.connect(analyser);
+
   data=new Float32Array(analyser.frequencyBinCount);
 
   $('#start').disabled=true;
   $('#stop').disabled=false;
 
-  statusBox.textContent='マイク入力中です。演奏するパートの音を同時に伸ばしてください。';
+  statusBox.textContent=
+   'マイク入力中です。演奏するパートの音を同時に伸ばしてください。';
+
   statusBox.className='status live';
 
   tick();
 
  }catch(e){
-  statusBox.textContent='マイクを開始できませんでした。ブラウザのマイク許可を確認し、HTTPSまたはlocalhostで開いてください。 ('+e.message+')';
+  statusBox.textContent=
+   'マイクを開始できませんでした。ブラウザのマイク許可を確認し、HTTPSまたはlocalhostで開いてください。 ('+e.message+')';
+
   statusBox.className='status warn';
  }
 };
 
+// マイク停止
 $('#stop').onclick=()=>{
  cancelAnimationFrame(raf);
 
- if(stream)stream.getTracks().forEach(t=>t.stop());
- if(audioCtx)audioCtx.close();
+ if(stream){
+  stream.getTracks().forEach(t=>t.stop());
+ }
+
+ if(audioCtx){
+  audioCtx.close();
+ }
 
  stream=null;
  audioCtx=null;
@@ -744,9 +943,11 @@ $('#stop').onclick=()=>{
  render();
 };
 
+// 初期表示
 updateAllStaffs();
 render();
 renderPresets();
+
 </script>
 </body>
 </html>
