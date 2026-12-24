@@ -1,2039 +1,752 @@
 
-
 <!doctype html>
-
 <html lang="ja">
-
 <head>
-
 <meta charset="utf-8">
-
 <meta name="viewport" content="width=device-width,initial-scale=1">
-
 <title>Harmony Checker</title>
-
 <style>
-
 :root{
-
- --bg:#10151d;
-
- --panel:#1a2431;
-
- --line:#2c3949;
-
- --muted:#9eacbc;
-
- --text:#f3f6fa;
-
- --accent:#72d6bd;
-
- --red:#ff7b82;
-
- --yellow:#ffd27a;
-
+ --bg:#10151d;--panel:#1a2431;--line:#2c3949;
+ --muted:#9eacbc;--text:#f3f6fa;
+ --accent:#72d6bd;--red:#ff7b82;--yellow:#ffd27a;
 }
-
 *{box-sizing:border-box}
-
 body{
-
- margin:0;
-
- background:linear-gradient(145deg,#10151d,#172333);
-
- color:var(--text);
-
- font:15px system-ui,-apple-system,"Noto Sans JP",sans-serif;
-
+ margin:0;background:linear-gradient(145deg,#10151d,#172333);
+ color:var(--text);font:15px system-ui,-apple-system,"Noto Sans JP",sans-serif;
 }
-
-main{
-
- max-width:900px;
-
- margin:auto;
-
- padding:24px 16px 48px;
-
-}
-
-.top{
-
- display:flex;
-
- align-items:center;
-
- gap:12px;
-
- margin-bottom:20px;
-
-}
-
+main{max-width:900px;margin:auto;padding:24px 16px 48px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:20px}
 .logo{
-
- width:46px;
-
- height:46px;
-
- border-radius:14px;
-
- background:#23483f;
-
- display:grid;
-
- place-items:center;
-
- color:var(--accent);
-
- font-size:24px;
-
+ width:46px;height:46px;border-radius:14px;background:#23483f;
+ display:grid;place-items:center;color:var(--accent);font-size:24px;
 }
-
 h1{font-size:23px;margin:0}
-
 .sub{color:var(--muted);font-size:13px;margin-top:3px}
-
 .card{
-
- background:rgba(26,36,49,.94);
-
- border:1px solid var(--line);
-
- border-radius:18px;
-
- padding:18px;
-
- margin:14px 0;
-
+ background:rgba(26,36,49,.94);border:1px solid var(--line);
+ border-radius:18px;padding:18px;margin:14px 0;
 }
-
 h2{font-size:16px;margin:0 0 12px}
-
 h3{font-size:14px;margin:0 0 10px}
-
-.hint{
-
- color:var(--muted);
-
- font-size:13px;
-
- line-height:1.65;
-
-}
-
-.controls{
-
- display:flex;
-
- gap:10px;
-
- flex-wrap:wrap;
-
-}
-
+.hint{color:var(--muted);font-size:13px;line-height:1.65}
+.controls{display:flex;gap:10px;flex-wrap:wrap}
 .btn{
-
- border:0;
-
- border-radius:12px;
-
- padding:12px 18px;
-
- font-weight:700;
-
- font-size:14px;
-
- cursor:pointer;
-
+ border:0;border-radius:12px;padding:12px 18px;
+ font-weight:700;font-size:14px;cursor:pointer;
 }
-
 .primary{background:var(--accent);color:#10221e}
-
 .secondary{background:#2a394a;color:var(--text)}
-
 .danger{background:#59323a;color:#ffdfe1}
-
 .btn:disabled{opacity:.45;cursor:not-allowed}
-
-/* パート設定 */
-
 .target-scroll{
-
- width:100%;
-
- overflow-x:auto;
-
- overflow-y:hidden;
-
- padding-bottom:10px;
-
- -webkit-overflow-scrolling:touch;
-
+ width:100%;overflow-x:auto;overflow-y:hidden;
+ padding-bottom:10px;-webkit-overflow-scrolling:touch;
 }
-
-.target-row{
-
- display:flex;
-
- gap:10px;
-
- width:max-content;
-
-}
-
+.target-row{display:flex;gap:10px;width:max-content}
 .part{
-
- flex:0 0 155px;
-
- width:155px;
-
- background:#121b26;
-
- border:1px solid var(--line);
-
- border-radius:12px;
-
- padding:10px 8px;
-
- min-width:0;
-
+ flex:0 0 155px;width:155px;background:#121b26;
+ border:1px solid var(--line);border-radius:12px;
+ padding:10px 8px;min-width:0;
 }
-
 .part label{
-
- display:block;
-
- color:var(--muted);
-
- font-size:12px;
-
- margin-bottom:6px;
-
+ display:block;color:var(--muted);font-size:12px;margin-bottom:6px;
 }
-
 .part select{
-
- width:100%;
-
- background:#202d3b;
-
- border:1px solid #3a4a5d;
-
- border-radius:8px;
-
- padding:9px 5px;
-
- color:white;
-
- font-size:17px;
-
- text-align:center;
-
+ width:100%;background:#202d3b;border:1px solid #3a4a5d;
+ border-radius:8px;padding:9px 5px;color:white;
+ font-size:17px;text-align:center;
 }
-
-.clef-label{
-
- color:var(--muted);
-
- font-size:11px;
-
- text-align:center;
-
- margin-top:10px;
-
-}
-
-.staff{
-
- width:100%;
-
- height:155px;
-
- display:block;
-
- margin-top:4px;
-
-}
-
-.staff line{
-
- stroke:#aebbc9;
-
- stroke-width:1;
-
-}
-
-.staff .ledger{
-
- stroke:#aebbc9;
-
- stroke-width:1;
-
-}
-
-.staff .notehead{
-
- fill:var(--accent);
-
- stroke:var(--accent);
-
-}
-
-.staff .stem{
-
- stroke:var(--accent);
-
- stroke-width:2;
-
-}
-
-.staff .accidental{
-
- fill:var(--accent);
-
- font-size:19px;
-
- font-weight:600;
-
-}
-
+.clef-label{color:var(--muted);font-size:11px;text-align:center;margin-top:10px}
+.staff{width:100%;height:155px;display:block;margin-top:4px}
+.staff line{stroke:#aebbc9;stroke-width:1}
+.staff .ledger{stroke:#aebbc9;stroke-width:1}
+.staff .notehead{fill:var(--accent);stroke:var(--accent)}
+.staff .stem{stroke:var(--accent);stroke-width:2}
+.staff .accidental{fill:var(--accent);font-size:19px;font-weight:600}
 .staff .clef{
-
  fill:#f3f6fa;
-
  font-family:"Noto Music","Bravura","Segoe UI Symbol",serif;
-
  font-size:43px;
-
 }
-
-.staff .note-name{
-
- fill:var(--muted);
-
- font-size:11px;
-
- text-anchor:middle;
-
-}
-
+.staff .note-name{fill:var(--muted);font-size:11px;text-anchor:middle}
 .staff .rest-symbol{
-
- fill:var(--accent);
-
- stroke:var(--accent);
-
- stroke-width:1;
-
- stroke-linejoin:round;
-
+ fill:var(--accent);stroke:var(--accent);
+ stroke-width:1;stroke-linejoin:round;
 }
-
-/* プリセット */
-
-.preset-area{
-
- border-top:1px solid var(--line);
-
- margin-top:16px;
-
- padding-top:16px;
-
-}
-
-.preset-list{
-
- display:flex;
-
- flex-direction:column;
-
- gap:8px;
-
- margin-top:12px;
-
-}
-
+.preset-area{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
+.preset-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .preset-item{
-
- display:flex;
-
- align-items:center;
-
- gap:8px;
-
- background:#121b26;
-
- border:1px solid var(--line);
-
- border-radius:11px;
-
- padding:9px;
-
+ display:flex;align-items:center;gap:8px;background:#121b26;
+ border:1px solid var(--line);border-radius:11px;padding:9px;
 }
-
 .preset-load{
-
- flex:1;
-
- min-width:0;
-
- text-align:left;
-
- background:transparent;
-
- color:var(--text);
-
- border:0;
-
- padding:7px;
-
- font-size:14px;
-
- font-weight:700;
-
- cursor:pointer;
-
- overflow-wrap:anywhere;
-
+ flex:1;min-width:0;text-align:left;background:transparent;
+ color:var(--text);border:0;padding:7px;font-size:14px;
+ font-weight:700;cursor:pointer;overflow-wrap:anywhere;
 }
-
 .preset-delete{
-
- flex:0 0 auto;
-
- border:0;
-
- border-radius:8px;
-
- padding:9px 11px;
-
- background:#59323a;
-
- color:#ffdfe1;
-
- font-size:12px;
-
- cursor:pointer;
-
+ flex:0 0 auto;border:0;border-radius:8px;padding:9px 11px;
+ background:#59323a;color:#ffdfe1;font-size:12px;cursor:pointer;
 }
-
-.empty-preset{
-
- color:var(--muted);
-
- font-size:13px;
-
- padding:10px 2px;
-
-}
-
-/* 分析結果 */
-
-.results{
-
- display:grid;
-
- grid-template-columns:repeat(5,minmax(0,1fr));
-
- gap:8px;
-
-}
-
+.empty-preset{color:var(--muted);font-size:13px;padding:10px 2px}
+.results{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .result{
-
- background:#121b26;
-
- border:1px solid var(--line);
-
- border-radius:12px;
-
- padding:12px 8px;
-
- text-align:center;
-
- min-width:0;
-
+ background:#121b26;border:1px solid var(--line);
+ border-radius:12px;padding:12px 8px;text-align:center;min-width:0;
 }
-
-.result .name{
-
- font-size:12px;
-
- color:var(--muted);
-
-}
-
-.note{
-
- font-size:23px;
-
- font-weight:750;
-
- margin:7px 0;
-
- overflow-wrap:anywhere;
-
-}
-
-.cents{
-
- font-size:13px;
-
- font-weight:700;
-
-}
-
+.result .name{font-size:12px;color:var(--muted)}
+.note{font-size:23px;font-weight:750;margin:7px 0;overflow-wrap:anywhere}
+.cents{font-size:13px;font-weight:700}
 .ok{color:var(--accent)}
-
 .bad{color:var(--red)}
-
 .unknown{color:var(--muted)}
-
 .rest-result{color:var(--yellow)}
-
-.meter{
-
- height:7px;
-
- background:#2b3948;
-
- border-radius:8px;
-
- overflow:hidden;
-
- margin-top:9px;
-
-}
-
-.meter span{
-
- display:block;
-
- height:100%;
-
- width:50%;
-
- background:var(--accent);
-
- border-radius:8px;
-
-}
-
+.meter{height:7px;background:#2b3948;border-radius:8px;overflow:hidden;margin-top:9px}
+.meter span{display:block;height:100%;width:50%;background:var(--accent);border-radius:8px}
 .status{
-
- font-size:14px;
-
- padding:12px;
-
- border-radius:10px;
-
- background:#121b26;
-
- color:var(--muted);
-
- line-height:1.6;
-
+ font-size:14px;padding:12px;border-radius:10px;
+ background:#121b26;color:var(--muted);line-height:1.6;
 }
-
 .status.live{color:var(--accent)}
-
 .status.warn{color:var(--yellow)}
-
-canvas{
-
- width:100%;
-
- height:100px;
-
- background:#111a25;
-
- border-radius:10px;
-
- display:block;
-
-}
-
-footer{
-
- color:var(--muted);
-
- font-size:12px;
-
- line-height:1.7;
-
- margin-top:20px;
-
-}
-
+canvas{width:100%;height:100px;background:#111a25;border-radius:10px;display:block}
+footer{color:var(--muted);font-size:12px;line-height:1.7;margin-top:20px}
 @media(max-width:560px){
-
  main{padding:18px 12px 36px}
-
  .results{grid-template-columns:repeat(2,minmax(0,1fr))}
-
  .result:last-child{grid-column:span 2}
-
 }
-
 </style>
-
 </head>
-
 <body>
-
 <main>
-
 <div class="top">
-
  <div class="logo">♫</div>
-
  <div>
-
   <h1>Harmony Checker</h1>
-
   <div class="sub">金管五重奏・和音バランスチェック（試作版）</div>
-
  </div>
-
 </div>
 
 <section class="card">
-
  <h2>① 目標音を設定</h2>
-
  <p class="hint">
-
  各パートが実際に鳴らす音（実音）を選択してください。
-
  演奏しないパートは「休み」を選択できます。
-
  </p>
-
  <div class="target-scroll">
-
   <div class="target-row" id="targets">
-
    <div class="part">
-
     <label for="trp1">Trp. 1st</label>
-
     <select id="trp1" aria-label="Trp. 1stの目標音"></select>
-
     <div class="clef-label">ト音記号・in C</div>
-
     <svg class="staff" id="staff-trp1" viewBox="0 0 170 155"></svg>
-
    </div>
-
    <div class="part">
-
     <label for="trp2">Trp. 2nd</label>
-
     <select id="trp2" aria-label="Trp. 2ndの目標音"></select>
-
     <div class="clef-label">ト音記号・in C</div>
-
     <svg class="staff" id="staff-trp2" viewBox="0 0 170 155"></svg>
-
    </div>
-
    <div class="part">
-
     <label for="hr">Hr.</label>
-
     <select id="hr" aria-label="Hr.の目標音"></select>
-
     <div class="clef-label">ト音記号・in C</div>
-
     <svg class="staff" id="staff-hr" viewBox="0 0 170 155"></svg>
-
    </div>
-
    <div class="part">
-
     <label for="tb">Tb.</label>
-
     <select id="tb" aria-label="Tb.の目標音"></select>
-
     <div class="clef-label">ヘ音記号・in C</div>
-
     <svg class="staff" id="staff-tb" viewBox="0 0 170 155"></svg>
-
    </div>
-
    <div class="part">
-
     <label for="tub">Tub.</label>
-
     <select id="tub" aria-label="Tub.の目標音"></select>
-
     <div class="clef-label">ヘ音記号・in C</div>
-
     <svg class="staff" id="staff-tub" viewBox="0 0 170 155"></svg>
-
    </div>
-
   </div>
-
  </div>
-
  <p class="hint">
-
  ※五線譜はすべて実音（コンサートピッチ）で表示します。
-
  B♭管トランペット・F管ホルンも移調せず、in Cで表示します。
-
  </p>
-
  <p class="hint">
-
  ※音名はドイツ式です。BはB♭、HはB♮を表します。
-
  A4 = 440 Hzを基準に計算します。
-
  </p>
-
  <div class="preset-area">
-
   <h3>プリセット</h3>
-
-  <p class="hint">
-
-  現在の5パートの設定を名前を付けて保存できます。
-
-  </p>
-
+  <p class="hint">現在の5パートの設定を名前を付けて保存できます。</p>
   <div class="controls">
-
-   <button class="btn primary" id="savePreset">
-
-    ＋ プリセット登録
-
-   </button>
-
+   <button class="btn primary" id="savePreset">＋ プリセット登録</button>
   </div>
-
   <div id="presetList" class="preset-list"></div>
-
  </div>
-
 </section>
 
 <section class="card">
-
  <h2>② 演奏を分析</h2>
-
  <div class="controls">
-
   <button class="btn primary" id="start">● マイク開始</button>
-
   <button class="btn secondary" id="stop" disabled>停止</button>
-
  </div>
-
  <p class="hint">
-
  スマホではSafari/Chromeなどのブラウザで開き、
-
  マイク使用を許可してください。
-
  静かな場所で、演奏するパートが同時に一定の音量で伸ばすと分析しやすくなります。
-
  </p>
-
  <div id="status" class="status">
-
  マイクは停止中です。目標音を設定してから「マイク開始」を押してください。
-
  </div>
-
  <div style="margin-top:12px">
-
   <canvas id="spectrum" width="800" height="120"></canvas>
-
  </div>
-
 </section>
 
 <section class="card">
-
  <h2>③ パート別の推定結果</h2>
-
  <p class="hint">
-
  入力した目標音に近い周波数成分を探します。
-
  ±10セント以内を「目標に近い」と表示します。
-
  休みのパートは解析対象外です。
-
  </p>
-
  <div class="results" id="results"></div>
-
 </section>
 
 <section class="card">
-
  <h2>④ 全体判定</h2>
-
- <div id="summary" class="status">
-
- 分析結果がここに表示されます。
-
- </div>
-
+ <div id="summary" class="status">分析結果がここに表示されます。</div>
 </section>
 
 <footer>
-
  この試作版はマイク音声のスペクトルから目標周波数付近のピークを探す方式です。
-
  実際の5人の音を完全に分離するものではありません。
-
  倍音・部屋の反響・音量差・同じ音域の重なりにより誤判定することがあります。
-
  マイク音声はこのページ内で処理し、録音・送信しません。
-
  プリセットはこの端末のブラウザ内に保存されます。
-
 </footer>
-
 </main>
 
 <script>
-
 const $=s=>document.querySelector(s);
-
 const resultRoot=$('#results');
-
 const statusBox=$('#status');
-
 const summary=$('#summary');
-
 const canvas=$('#spectrum');
-
 const ctx=canvas.getContext('2d');
 
-const names=[
-
- 'Trp. 1st',
-
- 'Trp. 2nd',
-
- 'Hr.',
-
- 'Tb.',
-
- 'Tub.'
-
-];
-
-const targetSelects=[
-
- $('#trp1'),
-
- $('#trp2'),
-
- $('#hr'),
-
- $('#tb'),
-
- $('#tub')
-
-];
-
-const staffIds=[
-
- 'staff-trp1',
-
- 'staff-trp2',
-
- 'staff-hr',
-
- 'staff-tb',
-
- 'staff-tub'
-
-];
-
-const clefs=[
-
- 'treble',
-
- 'treble',
-
- 'treble',
-
- 'bass',
-
- 'bass'
-
-];
-
+const names=['Trp. 1st','Trp. 2nd','Hr.','Tb.','Tub.'];
+const targetSelects=[$('#trp1'),$('#trp2'),$('#hr'),$('#tb'),$('#tub')];
+const staffIds=['staff-trp1','staff-trp2','staff-hr','staff-tb','staff-tub'];
+const clefs=['treble','treble','treble','bass','bass'];
 const REST='REST';
-
 const PRESET_KEY='harmonyCheckerPresets_v1';
 
-// ドイツ式音名
-
-const noteNames=[
-
- 'C','Cis','D','Dis','E','F',
-
- 'Fis','G','Gis','A','B','H'
-
-];
+const noteNames=['C','Cis','D','Dis','E','F','Fis','G','Gis','A','B','H'];
 
 function midiToGermanNote(midi){
-
  const pitch=((midi%12)+12)%12;
-
  const octave=Math.floor(midi/12)-1;
-
  return noteNames[pitch]+octave;
-
 }
-
-// 音域のプルダウンを作成
 
 function fillNoteSelect(select,lowMidi,highMidi,defaultNote){
-
  for(let midi=highMidi;midi>=lowMidi;midi--){
-
   const option=document.createElement('option');
-
   option.value=midiToGermanNote(midi);
-
   option.textContent=midiToGermanNote(midi);
-
-  if(option.value===defaultNote){
-
-   option.selected=true;
-
-  }
-
+  if(option.value===defaultNote)option.selected=true;
   select.appendChild(option);
-
  }
-
- // 休みを追加
-
  const restOption=document.createElement('option');
-
  restOption.value=REST;
-
  restOption.textContent='休み';
-
  select.appendChild(restOption);
-
 }
 
-// 各パートの音域
-
-fillNoteSelect($('#trp1'),62,79,'C4'); // D4～G5
-
-fillNoteSelect($('#trp2'),62,79,'E4'); // D4～G5
-
-fillNoteSelect($('#hr'),53,70,'G4');   // F3～B4
-
-fillNoteSelect($('#tb'),45,55,'D3');   // A2～G3
-
-fillNoteSelect($('#tub'),29,60,'C2');  // F1～C4
+fillNoteSelect($('#trp1'),62,79,'C4');
+fillNoteSelect($('#trp2'),62,79,'E4');
+fillNoteSelect($('#hr'),53,70,'G4');
+fillNoteSelect($('#tb'),45,55,'D3');
+fillNoteSelect($('#tub'),29,60,'C2');
 
 const targetInputs=targetSelects;
 
-// 音名を解析
-
 function parseGermanNote(s){
-
  const m=s.trim().match(/^(Cis|Dis|Fis|Gis|[CDEFGABH])(-?\d+)$/);
-
  if(!m)return null;
-
- const semis={
-
-  C:0,Cis:1,D:2,Dis:3,E:4,F:5,
-
-  Fis:6,G:7,Gis:8,A:9,B:10,H:11
-
- };
-
- return {
-
-  name:m[1],
-
-  octave:Number(m[2]),
-
-  pitch:semis[m[1]]
-
- };
-
+ const semis={C:0,Cis:1,D:2,Dis:3,E:4,F:5,Fis:6,G:7,Gis:8,A:9,B:10,H:11};
+ return {name:m[1],octave:Number(m[2]),pitch:semis[m[1]]};
 }
-
-// 音名を周波数に変換
 
 function noteToHz(s){
-
  const parsed=parseGermanNote(s);
-
  if(!parsed)return null;
-
  const midi=(parsed.octave+1)*12+parsed.pitch;
-
  return 440*Math.pow(2,(midi-69)/12);
-
 }
-
-// 周波数を音名に変換
 
 function hzToNote(hz){
-
  const midi=Math.round(69+12*Math.log2(hz/440));
-
- const cents=Math.round(
-
-  1200*Math.log2(
-
-   hz/(440*Math.pow(2,(midi-69)/12))
-
-  )
-
- );
-
- return {
-
-  note:midiToGermanNote(midi),
-
-  cents
-
- };
-
+ const cents=Math.round(1200*Math.log2(hz/(440*Math.pow(2,(midi-69)/12))));
+ return {note:midiToGermanNote(midi),cents};
 }
-
-// SVG要素を作成
 
 function svgElement(tag,attrs={}){
-
- const el=document.createElementNS(
-
-  'http://www.w3.org/2000/svg',
-
-  tag
-
- );
-
- for(const [key,value] of Object.entries(attrs)){
-
-  el.setAttribute(key,value);
-
- }
-
+ const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ for(const [key,value] of Object.entries(attrs))el.setAttribute(key,value);
  return el;
-
 }
 
-// 五線譜を描画
-
 function drawStaff(svgId,noteName,clef){
-
  const svg=document.getElementById(svgId);
-
  svg.innerHTML='';
-
  const topY=34;
-
  const bottomY=82;
-
  const spacing=12;
 
- // 五線
-
  for(let i=0;i<5;i++){
-
   const y=topY+i*spacing;
-
-  svg.appendChild(svgElement('line',{
-
-   x1:10,y1:y,x2:160,y2:y
-
-  }));
-
+  svg.appendChild(svgElement('line',{x1:10,y1:y,x2:160,y2:y}));
  }
 
- // 記号
-
- const clefText=svgElement('text',{
-
-  x:14,
-
-  y:70,
-
-  class:'clef'
-
- });
-
+ const clefText=svgElement('text',{x:14,y:70,class:'clef'});
  clefText.textContent=clef==='treble'?'𝄞':'𝄢';
-
  svg.appendChild(clefText);
 
- // 休みの場合は四分休符を描画
-
  if(noteName===REST){
-
-  // 四分休符の簡易SVG図形
-
   const rest=svgElement('path',{
-
    d:'M111 28 L123 43 L114 55 L126 68 L116 82 L122 88',
-
-   fill:'none',
-
-   class:'rest-symbol',
-
-   'stroke-width':5,
-
-   'stroke-linecap':'round'
-
+   fill:'none',class:'rest-symbol',
+   'stroke-width':5,'stroke-linecap':'round'
   });
-
   svg.appendChild(rest);
-
-  // 休符の装飾部分
-
   svg.appendChild(svgElement('circle',{
-
-   cx:122,cy:88,r:3.5,
-
-   fill:'#72d6bd'
-
+   cx:122,cy:88,r:3.5,fill:'#72d6bd'
   }));
-
-  const label=svgElement('text',{
-
-   x:116,y:148,class:'note-name'
-
-  });
-
+  const label=svgElement('text',{x:116,y:148,class:'note-name'});
   label.textContent='休み';
-
   svg.appendChild(label);
-
   return;
-
  }
 
  const parsed=parseGermanNote(noteName);
-
  if(!parsed)return;
 
- // 基準音
-
- // ト音記号：下からE4
-
- // ヘ音記号：下からG2
-
  const baseLetter=clef==='treble'?'E':'G';
-
  const baseOctave=clef==='treble'?4:2;
-
- const letter=
-
-  parsed.name==='H'?'B':
-
-  parsed.name==='B'?'B':
-
-  parsed.name.replace(/is$/,'');
-
+ const letter=parsed.name==='H'?'B':parsed.name==='B'?'B':parsed.name.replace(/is$/,'');
  const letters=['C','D','E','F','G','A','B'];
-
  const baseIndex=baseOctave*7+letters.indexOf(baseLetter);
-
  const noteIndex=parsed.octave*7+letters.indexOf(letter);
-
  const steps=noteIndex-baseIndex;
-
  const noteY=bottomY-steps*6;
-
  const noteX=116;
 
- // 加線
-
- // 五線より外側の音に必要な線を表示
-
  if(noteY<topY){
-
   for(let y=topY-12;y>=noteY-1;y-=12){
-
    svg.appendChild(svgElement('line',{
-
-    x1:noteX-12,y1:y,
-
-    x2:noteX+12,y2:y,
-
-    class:'ledger'
-
+    x1:noteX-12,y1:y,x2:noteX+12,y2:y,class:'ledger'
    }));
-
   }
-
  }
-
  if(noteY>bottomY){
-
   for(let y=bottomY+12;y<=noteY+1;y+=12){
-
    svg.appendChild(svgElement('line',{
-
-    x1:noteX-12,y1:y,
-
-    x2:noteX+12,y2:y,
-
-    class:'ledger'
-
+    x1:noteX-12,y1:y,x2:noteX+12,y2:y,class:'ledger'
    }));
-
   }
-
  }
-
- // 臨時記号
 
  let accidental='';
-
- if(['Cis','Dis','Fis','Gis'].includes(parsed.name)){
-
-  accidental='♯';
-
- }
-
- else if(parsed.name==='B'){
-
-  accidental='♭';
-
- }
+ if(['Cis','Dis','Fis','Gis'].includes(parsed.name))accidental='♯';
+ else if(parsed.name==='B')accidental='♭';
 
  if(accidental){
-
-  const acc=svgElement('text',{
-
-   x:88,
-
-   y:noteY+7,
-
-   class:'accidental'
-
-  });
-
+  const acc=svgElement('text',{x:88,y:noteY+7,class:'accidental'});
   acc.textContent=accidental;
-
   svg.appendChild(acc);
-
  }
-
- // 音符の符頭
 
  const head=svgElement('ellipse',{
-
-  cx:noteX,
-
-  cy:noteY,
-
-  rx:7,
-
-  ry:5,
-
-  class:'notehead',
-
+  cx:noteX,cy:noteY,rx:7,ry:5,class:'notehead',
   transform:`rotate(-20 ${noteX} ${noteY})`
-
  });
-
  svg.appendChild(head);
 
- // 音符の棒
-
  if(noteY>=58){
-
   svg.appendChild(svgElement('line',{
-
-   x1:noteX+6,
-
-   y1:noteY,
-
-   x2:noteX+6,
-
-   y2:noteY-34,
-
-   class:'stem'
-
+   x1:noteX+6,y1:noteY,x2:noteX+6,y2:noteY-34,class:'stem'
   }));
-
+ }else{
+  svg.appendChild(svgElement('line',{
+   x1:noteX-6,y1:noteY,x2:noteX-6,y2:noteY+34,class:'stem'
+  }));
  }
 
- else{
-
-  svg.appendChild(svgElement('line',{
-
-   x1:noteX-6,
-
-   y1:noteY,
-
-   x2:noteX-6,
-
-   y2:noteY+34,
-
-   class:'stem'
-
-  }));
-
- }
-
- // 音名表示
-
- const label=svgElement('text',{
-
-  x:noteX,
-
-  y:148,
-
-  class:'note-name'
-
- });
-
+ const label=svgElement('text',{x:noteX,y:148,class:'note-name'});
  label.textContent=noteName;
-
  svg.appendChild(label);
-
 }
-
-// 五線譜を一括更新
 
 function updateAllStaffs(){
-
  targetSelects.forEach((select,i)=>{
-
-  drawStaff(
-
-   staffIds[i],
-
-   select.value,
-
-   clefs[i]
-
-  );
-
+  drawStaff(staffIds[i],select.value,clefs[i]);
  });
-
 }
-
-// マイク関連
 
 let audioCtx,analyser,source,stream,raf=0,data;
 
-// 音程検出
-
 function peakNear(freq){
-
  if(!analyser||!audioCtx||!data)return null;
 
  const sr=audioCtx.sampleRate;
-
  const n=analyser.fftSize;
-
  const binHz=sr/n;
 
+ // 目標音の±90セントまで検索範囲を拡大
  const lo=Math.max(
-
   1,
-
-  Math.floor(freq*Math.pow(2,-45/1200)/binHz)
-
+  Math.floor(freq*Math.pow(2,-90/1200)/binHz)
  );
-
  const hi=Math.min(
-
   data.length-2,
-
-  Math.ceil(freq*Math.pow(2,45/1200)/binHz)
-
+  Math.ceil(freq*Math.pow(2,90/1200)/binHz)
  );
 
  let best=-1,idx=-1;
 
  for(let i=lo;i<=hi;i++){
-
   if(data[i]>best){
-
    best=data[i];
-
    idx=i;
-
   }
-
  }
 
- if(idx<0||best< -88)return null;
+ // 小さい音も検出対象にする（変更前：-88 dB）
+ if(idx<0||best< -105)return null;
 
  const a=data[idx-1];
-
  const b=data[idx];
-
  const c=data[idx+1];
-
  const den=a-2*b+c;
-
  const offset=den?0.5*(a-c)/den:0;
-
  const measured=(idx+offset)*binHz;
 
  return {
-
   hz:measured,
-
   db:best,
-
   cents:1200*Math.log2(measured/freq)
-
  };
-
 }
 
-// スペクトル表示
-
 function drawSpectrum(){
-
  if(!analyser||!data)return;
-
  analyser.getFloatFrequencyData(data);
-
  ctx.clearRect(0,0,canvas.width,canvas.height);
-
  ctx.fillStyle='#111a25';
-
  ctx.fillRect(0,0,canvas.width,canvas.height);
-
  ctx.beginPath();
-
  ctx.strokeStyle='#72d6bd';
-
  ctx.lineWidth=2;
 
  for(let x=0;x<canvas.width;x++){
-
   let i=Math.floor(x/canvas.width*data.length);
-
   let y=canvas.height-(
-
    Math.max(0,Math.min(80,(data[i]+100)*1.15))
-
   );
-
   if(x===0)ctx.moveTo(x,y);
-
   else ctx.lineTo(x,y);
-
  }
-
  ctx.stroke();
-
 }
 
-// 結果表示
-
 function render(){
-
- const targets=targetInputs.map(x=>
-
-  x.value===REST?null:noteToHz(x.value)
-
- );
-
- // マイクが動いていないときは検出処理をしない
-
- const found=targets.map(f=>
-
-  f&&analyser?peakNear(f):null
-
- );
+ const targets=targetInputs.map(x=>x.value===REST?null:noteToHz(x.value));
+ const found=targets.map(f=>f&&analyser?peakNear(f):null);
 
  resultRoot.innerHTML='';
-
  let bad=0;
-
  let valid=0;
-
  let activeCount=0;
-
  let restCount=0;
 
  found.forEach((r,i)=>{
-
   const card=document.createElement('div');
-
   card.className='result';
-
   const name=document.createElement('div');
-
   name.className='name';
-
   name.textContent=names[i];
-
   card.append(name);
 
   const note=document.createElement('div');
-
   note.className='note';
-
   const cents=document.createElement('div');
-
   cents.className='cents';
 
-  // 休みの場合
-
   if(targetInputs[i].value===REST){
-
    restCount++;
-
    note.textContent='休み';
-
    note.className='note rest-result';
-
    cents.textContent='解析対象外';
-
    cents.className='cents unknown';
-
    card.append(note,cents);
-
    resultRoot.append(card);
-
    return;
-
   }
 
   activeCount++;
 
   if(!targets[i]){
-
    note.textContent='入力エラー';
-
    cents.textContent='音名を確認';
-
    cents.className+=' unknown';
-
   }
-
   else if(!analyser){
-
    note.textContent='待機中';
-
    cents.textContent='マイク停止中';
-
    cents.className+=' unknown';
-
   }
-
   else if(!r){
-
    note.textContent='未検出';
-
    cents.textContent='信号が弱い';
-
    cents.className+=' unknown';
-
   }
-
   else{
-
    valid++;
-
    const abs=Math.abs(r.cents);
-
    if(abs>10)bad++;
-
    note.textContent=hzToNote(r.hz).note;
-
-   cents.textContent=
-
-    (r.cents>0?'+':'')+
-
-    r.cents.toFixed(1)+' cent';
-
+   cents.textContent=(r.cents>0?'+':'')+r.cents.toFixed(1)+' cent';
    cents.className+=' '+(abs<=10?'ok':'bad');
 
    const small=document.createElement('div');
-
    small.className='hint';
-
-   small.textContent=
-
-    '目標 '+targetInputs[i].value+
-
-    ' / '+r.hz.toFixed(1)+' Hz';
-
+   small.textContent='目標 '+targetInputs[i].value+' / '+r.hz.toFixed(1)+' Hz';
    card.append(small);
 
    const meter=document.createElement('div');
-
    meter.className='meter';
-
    const bar=document.createElement('span');
-
-   bar.style.width=
-
-    Math.max(0,Math.min(100,50+r.cents*2))+'%';
-
-   bar.style.background=
-
-    abs<=10?'#72d6bd':'#ff7b82';
-
+   bar.style.width=Math.max(0,Math.min(100,50+r.cents*2))+'%';
+   bar.style.background=abs<=10?'#72d6bd':'#ff7b82';
    meter.append(bar);
-
    card.append(meter);
-
   }
 
   card.append(note,cents);
-
   resultRoot.append(card);
-
  });
-
- // 全体判定
 
  if(activeCount===0){
-
-  summary.textContent=
-
-   'すべてのパートが休みです。音程チェックの対象がありません。';
-
+  summary.textContent='すべてのパートが休みです。音程チェックの対象がありません。';
  }
-
  else if(!analyser){
-
-  summary.textContent=
-
-   `演奏するパートは ${activeCount} パート、休みは ${restCount} パートです。マイクを開始すると分析できます。`;
-
+  summary.textContent=`演奏するパートは ${activeCount} パート、休みは ${restCount} パートです。マイクを開始すると分析できます。`;
  }
-
  else if(valid===0){
-
-  summary.textContent=
-
-   'まだ有効な音を検出できていません。演奏するパートで音を伸ばし、マイクとの距離や音量を調整してください。';
-
+  summary.textContent='まだ有効な音を検出できていません。演奏するパートで音を伸ばし、マイクとの距離や音量を調整してください。';
  }
-
  else if(bad===0&&valid===activeCount){
-
-  summary.textContent=
-
-   `検出できた ${valid} パートの音は、すべて目標音の±10セント以内です。休みは ${restCount} パートです。ただし、各パートを完全に分離した結果ではありません。`;
-
+  summary.textContent=`検出できた ${valid} パートの音は、すべて目標音の±10セント以内です。休みは ${restCount} パートです。ただし、各パートを完全に分離した結果ではありません。`;
  }
-
  else if(bad===0){
-
-  summary.textContent=
-
-   `検出できた ${valid} パートはすべて目標音の±10セント以内です。まだ検出できていないパートがあります。休みは ${restCount} パートです。`;
-
+  summary.textContent=`検出できた ${valid} パートはすべて目標音の±10セント以内です。まだ検出できていないパートがあります。休みは ${restCount} パートです。`;
  }
-
  else{
-
-  summary.textContent=
-
-   `目標音から10セントを超える成分が ${bad} パート分あります。赤い表示を確認してください。休みは ${restCount} パートです。これは目標周波数付近の音の候補であり、演奏者を確実に特定した結果ではありません。`;
-
+  summary.textContent=`目標音から10セントを超える成分が ${bad} パート分あります。赤い表示を確認してください。休みは ${restCount} パートです。これは目標周波数付近の音の候補であり、演奏者を確実に特定した結果ではありません。`;
  }
-
 }
 
-// プルダウン変更時
-
 targetSelects.forEach(select=>{
-
  select.addEventListener('change',()=>{
-
   updateAllStaffs();
-
   render();
-
  });
-
 });
 
-// -------------------------
-
-// プリセット機能
-
-// -------------------------
-
 function getPresets(){
-
  try{
-
   const saved=localStorage.getItem(PRESET_KEY);
-
   if(!saved)return [];
-
   const parsed=JSON.parse(saved);
-
   return Array.isArray(parsed)?parsed:[];
-
  }catch(e){
-
   console.error('プリセット読み込みエラー',e);
-
   return [];
-
  }
-
 }
 
 function savePresets(presets){
-
  try{
-
-  localStorage.setItem(
-
-   PRESET_KEY,
-
-   JSON.stringify(presets)
-
-  );
-
+  localStorage.setItem(PRESET_KEY,JSON.stringify(presets));
   return true;
-
  }catch(e){
-
   alert('保存できませんでした。ブラウザの保存容量や設定を確認してください。');
-
   return false;
-
  }
-
 }
 
-// プリセット一覧を表示
-
 function renderPresets(){
-
  const root=$('#presetList');
-
  const presets=getPresets();
-
  root.innerHTML='';
 
  if(presets.length===0){
-
   const empty=document.createElement('div');
-
   empty.className='empty-preset';
-
   empty.textContent='まだプリセットは登録されていません。';
-
   root.append(empty);
-
   return;
-
  }
 
  presets.forEach((preset,index)=>{
-
   const item=document.createElement('div');
-
   item.className='preset-item';
 
   const load=document.createElement('button');
-
   load.className='preset-load';
-
   load.textContent=preset.name;
 
   load.addEventListener('click',()=>{
-
-   if(!Array.isArray(preset.values)||
-
-      preset.values.length!==5){
-
+   if(!Array.isArray(preset.values)||preset.values.length!==5){
     alert('このプリセットは読み込めません。');
-
     return;
-
    }
 
    targetSelects.forEach((select,i)=>{
-
     const value=preset.values[i];
-
-    // 現在のプルダウンに存在する値だけ反映
-
-    const exists=Array.from(select.options)
-
-     .some(option=>option.value===value);
-
-    if(exists){
-
-     select.value=value;
-
-    }
-
+    const exists=Array.from(select.options).some(option=>option.value===value);
+    if(exists)select.value=value;
    });
 
    updateAllStaffs();
-
    render();
-
-   statusBox.textContent=
-
-    `プリセット「${preset.name}」を読み込みました。`;
-
+   statusBox.textContent=`プリセット「${preset.name}」を読み込みました。`;
    statusBox.className='status live';
-
   });
 
   const del=document.createElement('button');
-
   del.className='preset-delete';
-
   del.textContent='削除';
 
   del.addEventListener('click',()=>{
-
-   const ok=confirm(
-
-    `「${preset.name}」を削除しますか？`
-
-   );
-
+   const ok=confirm(`「${preset.name}」を削除しますか？`);
    if(!ok)return;
-
    const current=getPresets();
-
    current.splice(index,1);
-
-   if(savePresets(current)){
-
-    renderPresets();
-
-   }
-
+   if(savePresets(current))renderPresets();
   });
 
   item.append(load,del);
-
   root.append(item);
-
  });
-
 }
 
-// プリセット登録
-
 $('#savePreset').addEventListener('click',()=>{
-
  const name=prompt('プリセットの名前を入力してください。');
-
  if(name===null)return;
-
  const trimmed=name.trim();
 
  if(!trimmed){
-
   alert('セット名を入力してください。');
-
   return;
-
  }
 
  const presets=getPresets();
-
- // 同じ名前がある場合は上書き確認
-
- const existingIndex=presets.findIndex(
-
-  p=>p.name===trimmed
-
- );
+ const existingIndex=presets.findIndex(p=>p.name===trimmed);
 
  if(existingIndex!==-1){
-
-  const ok=confirm(
-
-   `「${trimmed}」はすでに登録されています。上書きしますか？`
-
-  );
-
+  const ok=confirm(`「${trimmed}」はすでに登録されています。上書きしますか？`);
   if(!ok)return;
-
  }
 
  const values=targetSelects.map(select=>select.value);
+ const newPreset={name:trimmed,values:values};
 
- const newPreset={
-
-  name:trimmed,
-
-  values:values
-
- };
-
- if(existingIndex!==-1){
-
-  presets[existingIndex]=newPreset;
-
- }
-
- else{
-
-  presets.push(newPreset);
-
- }
+ if(existingIndex!==-1)presets[existingIndex]=newPreset;
+ else presets.push(newPreset);
 
  if(savePresets(presets)){
-
   renderPresets();
-
   alert(`「${trimmed}」を保存しました！`);
-
  }
-
 });
 
-// -------------------------
-
-// マイク分析
-
-// -------------------------
-
 async function tick(){
-
  if(!analyser)return;
-
  analyser.getFloatFrequencyData(data);
-
  drawSpectrum();
-
  render();
-
  raf=requestAnimationFrame(tick);
-
 }
 
-// マイク開始
-
 $('#start').onclick=async()=>{
-
  try{
-
   stream=await navigator.mediaDevices.getUserMedia({
-
    audio:{
-
     echoCancellation:false,
-
     noiseSuppression:false,
-
-    autoGainControl:false
-
+    autoGainControl:true
    }
-
   });
 
-  audioCtx=new(
+  audioCtx=new(window.AudioContext||window.webkitAudioContext)();
 
-   window.AudioContext||window.webkitAudioContext
-
-  )();
+  // iPhoneなどでAudioContextが停止状態なら再開する
+  if(audioCtx.state==='suspended'){
+   await audioCtx.resume();
+  }
 
   analyser=audioCtx.createAnalyser();
-
   analyser.fftSize=16384;
-
   analyser.smoothingTimeConstant=.35;
 
   source=audioCtx.createMediaStreamSource(stream);
-
   source.connect(analyser);
-
   data=new Float32Array(analyser.frequencyBinCount);
 
   $('#start').disabled=true;
-
   $('#stop').disabled=false;
 
-  statusBox.textContent=
-
-   'マイク入力中です。演奏するパートの音を同時に伸ばしてください。';
-
+  statusBox.textContent='マイク入力中です。演奏するパートの音を同時に伸ばしてください。';
   statusBox.className='status live';
 
   tick();
 
  }catch(e){
-
-  statusBox.textContent=
-
-   'マイクを開始できませんでした。ブラウザのマイク許可を確認し、HTTPSまたはlocalhostで開いてください。 ('+e.message+')';
-
+  statusBox.textContent='マイクを開始できませんでした。ブラウザのマイク許可を確認し、HTTPSまたはlocalhostで開いてください。 ('+e.message+')';
   statusBox.className='status warn';
-
  }
-
 };
 
-// マイク停止
-
 $('#stop').onclick=()=>{
-
  cancelAnimationFrame(raf);
 
- if(stream){
-
-  stream.getTracks().forEach(t=>t.stop());
-
- }
-
- if(audioCtx){
-
-  audioCtx.close();
-
- }
+ if(stream)stream.getTracks().forEach(t=>t.stop());
+ if(audioCtx)audioCtx.close();
 
  stream=null;
-
  audioCtx=null;
-
  analyser=null;
-
  data=null;
 
  $('#start').disabled=false;
-
  $('#stop').disabled=true;
 
  statusBox.textContent='マイクを停止しました。';
-
  statusBox.className='status';
 
  render();
-
 };
 
-// 初期表示
-
 updateAllStaffs();
-
 render();
-
 renderPresets();
-
 </script>
-
 </body>
-
 </html>
